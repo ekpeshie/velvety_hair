@@ -22,6 +22,6 @@ React 18 + TypeScript + Vite. No UI library, no router library, no CSS framework
 - Accessibility: real buttons and labels, 44px touch targets, visible focus, text contrast 4.5:1.
 
 ## Not done yet (good next tasks)
-- Server-side Paystack verification and order storage (e.g. a Vercel function + database)
+- Order storage (a database) and a private orders page. Payment verification (`api/verify.ts`) and WhatsApp order alerts (`api/paystack-webhook.ts`, via CallMeBot) are done.
 - Real product photos and a multi-image gallery on the product page
 - Install booking flow

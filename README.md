@@ -28,10 +28,11 @@ npm run build      # production build in dist/
    - `PAYSTACK_SECRET_KEY`: your Paystack secret key (`sk_test_...` / `sk_live_...`). Server only; never put it in a `VITE_` variable or in the code.
 5. **International shoppers.** A switcher in the header shows prices in naira, pounds, US dollars or Canadian dollars, using daily rates from `api/rates.ts` (ExchangeRate-API, no key needed). Payment is always taken in naira; checkout shows the approximate amount in the shopper's currency. Ask Paystack to enable international cards on your account if it is not already on.
 6. **How payment is checked.** After the Paystack popup says paid, checkout calls `api/verify.ts`, a Vercel function. It asks Paystack, using the secret key, whether that reference really succeeded, and checks the amount against the prices in `src/data/products.ts`. Only then does the customer see a confirmed order. Each payment carries the items, delivery method, address and notes, so every order is visible in the Paystack dashboard. Still to do: store orders in a database, and add a Paystack webhook so a payment is recorded even if the customer closes the page before confirmation.
-7. **Newsletter.** Wire the footer form in `src/components/Footer.tsx` to your email tool.
-8. **Search and sharing.** Every public page is built as real HTML with its own title, description, share image and structured data (`src/lib/seo.ts`), plus `sitemap.xml` and `robots.txt`. Add the site to Google Search Console and submit `https://www.velvetyhairs.store/sitemap.xml`.
-9. **Policies.** Replace the sample delivery and returns text in `src/pages/Product.tsx` and `src/pages/Info.tsx`.
-10. **Deploy.** Vercel or Netlify. `vercel.json` and `public/_redirects` already send every path to `index.html`.
+7. **WhatsApp order alerts.** `api/paystack-webhook.ts` sends each paid order to your WhatsApp the moment Paystack confirms it, even if the customer closed the page. Set it up once: (1) add +34 611 01 16 37 (CallMeBot) to your contacts and send it `I allow callmebot to send me messages` on WhatsApp; it replies with an API key. (2) In Vercel, add `WHATSAPP_ALERT_PHONE` (your number with country code, e.g. +2348012345678) and `CALLMEBOT_API_KEY`. (3) In Paystack, Settings, API Keys & Webhooks, set the webhook URL to `https://www.velvetyhairs.store/api/paystack-webhook`, in Test mode and again in Live mode.
+8. **Newsletter.** Wire the footer form in `src/components/Footer.tsx` to your email tool.
+9. **Search and sharing.** Every public page is built as real HTML with its own title, description, share image and structured data (`src/lib/seo.ts`), plus `sitemap.xml` and `robots.txt`. Add the site to Google Search Console and submit `https://www.velvetyhairs.store/sitemap.xml`.
+10. **Policies.** Replace the sample delivery and returns text in `src/pages/Product.tsx` and `src/pages/Info.tsx`.
+11. **Deploy.** Vercel or Netlify. `vercel.json` and `public/_redirects` already send every path to `index.html`.
 
 ## Structure
 
@@ -52,6 +53,7 @@ scripts/prerender.mjs   writes each page, sitemap.xml and robots.txt into dist/
 api/
   verify.ts             confirms a payment with Paystack (Vercel function)
   rates.ts              daily exchange rates for showing prices abroad
+  paystack-webhook.ts   sends each paid order to the shop's WhatsApp
   _lib/pricing.ts       prices a bag from the catalogue
 ```
 
