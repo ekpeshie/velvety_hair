@@ -141,7 +141,7 @@ function ProductInfo({ product }: { product: Product }) {
       </details>
       <details className="acc">
         <summary>Delivery and returns</summary>
-        <p>Lagos dispatch in 1 to 2 working days, nationwide in 2 to 5. We ship worldwide with DHL Express and FedEx, or we can arrange delivery with you. Unworn units with the lace uncut can be returned within 7 days. (Sample policy: set your own.)</p>
+        <p>Lagos delivery by dispatch rider, usually the next working day; nationwide by courier in 2 to 5 working days; or collect from our Lagos studio. We also ship to the UK, the US and Canada with DHL Express or FedEx, quoted after you order. Unworn units with the lace uncut can be returned within 7 days. (Sample policy: set your own.)</p>
       </details>
     </div>
   );

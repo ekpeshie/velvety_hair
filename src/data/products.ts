@@ -177,48 +177,64 @@ export const fromPrice = (p: Product) => Math.min(...Object.values(p.prices));
 
 /*
  * Delivery. All fees are in naira, because every payment is taken in naira.
- * SAMPLE fees: set your own. Nigeria gets the local options; every other country
- * gets the international ones, priced by shipping zone.
+ *
+ * STARTER fees: typical Lagos dispatch-rider and courier prices, to be confirmed with
+ * your own rider and courier. Lagos is split into three zones by area; the rest of
+ * Nigeria has one courier price. Abroad we ship to the UK, the US and Canada only
+ * (SHIPPING_COUNTRIES in countries.ts); that shipping is quoted after the order (DHL,
+ * FedEx or arranged with you), so it is never part of the online payment.
+ *
+ * The server prices orders with this same code (api/_lib/pricing.ts), so change fees here only.
  */
 export type DeliveryOption = {
   id: string;
   label: string;
+  /** areas covered, or a short note */
   detail: string;
   fee: number;
+  /** working days from order to delivery, for the date shown at checkout */
+  days?: [number, number];
   /** the cost is agreed with the customer later and is not part of this payment */
   arranged?: boolean;
 };
 
-const NIGERIA: DeliveryOption[] = [
-  { id: 'lagos', label: 'Lagos dispatch', detail: '1 to 2 working days', fee: 3500 },
-  { id: 'nationwide', label: 'Nationwide courier', detail: '2 to 5 working days', fee: 7500 },
-  { id: 'pickup', label: 'Studio pickup', detail: 'We will message you when it is ready', fee: 0 },
-];
+export const PICKUP: DeliveryOption = { id: 'pickup', label: 'Studio pickup, Lagos', detail: 'We will message you when your unit is ready to collect', fee: 0, days: [1, 2] };
 
-export type Zone = 'europe' | 'north-america' | 'world';
-
-/** UK, EU and the rest of Europe. Everything not listed here or in North America is 'world'. */
-const EUROPE = new Set(
-  'GB IE FR DE NL BE LU ES PT IT AT CH LI DK SE NO FI IS PL CZ SK HU SI HR RO BG GR CY MT EE LV LT MC SM VA AD'.split(' '),
-);
-const NORTH_AMERICA = new Set(['US', 'CA']);
-
-export const zoneFor = (country: string): Zone => (EUROPE.has(country) ? 'europe' : NORTH_AMERICA.has(country) ? 'north-america' : 'world');
-
-const INTERNATIONAL: { id: string; label: string; detail: string; fees: Record<Zone, number>; arranged?: boolean }[] = [
-  { id: 'dhl', label: 'DHL Express', detail: '3 to 6 working days, tracked', fees: { europe: 85000, 'north-america': 95000, world: 110000 } },
-  { id: 'fedex', label: 'FedEx International', detail: '4 to 7 working days, tracked', fees: { europe: 80000, 'north-america': 90000, world: 105000 } },
+const LAGOS: DeliveryOption[] = [
   {
-    id: 'arrange',
-    label: 'Arrange delivery with us',
-    detail: 'We will message you to agree the courier and cost. Delivery is not included in this payment.',
-    fees: { europe: 0, 'north-america': 0, world: 0 },
-    arranged: true,
+    id: 'lagos-mainland',
+    label: 'Lagos Mainland',
+    detail: 'Ikeja, Maryland, Yaba, Surulere, Gbagada, Ogba, Ojodu, Magodo, Ketu, Ilupeju, Mushin, Oshodi, Isolo',
+    fee: 3500,
+    days: [1, 1],
+  },
+  {
+    id: 'lagos-island',
+    label: 'Lagos Island and Lekki',
+    detail: 'Lagos Island, Obalende, Ikoyi, Victoria Island, Oniru, Lekki Phase 1, Ikate, Chevron, Ajah',
+    fee: 4500,
+    days: [1, 1],
+  },
+  {
+    id: 'lagos-outer',
+    label: 'Outer Lagos',
+    detail: 'Ikorodu, Alimosho, Egbeda, Ikotun, Festac, Ojo, Badagry, Sangotedo, Ibeju-Lekki, Epe',
+    fee: 6000,
+    days: [1, 2],
   },
 ];
 
-export function deliveryOptions(country: string): DeliveryOption[] {
-  if (country === 'NG') return NIGERIA;
-  const zone = zoneFor(country);
-  return INTERNATIONAL.map(({ fees, ...o }) => ({ ...o, fee: fees[zone] }));
+const NATIONWIDE: DeliveryOption[] = [{ id: 'nationwide', label: 'Nationwide courier', detail: 'Door delivery to any state', fee: 7500, days: [2, 5] }];
+
+const QUOTE_NOTE = 'We will send you a shipping quote on WhatsApp within 24 hours. Shipping is paid separately.';
+const INTERNATIONAL: DeliveryOption[] = [
+  { id: 'dhl', label: 'DHL Express', detail: QUOTE_NOTE, fee: 0, days: [4, 7], arranged: true },
+  { id: 'fedex', label: 'FedEx International', detail: QUOTE_NOTE, fee: 0, days: [5, 8], arranged: true },
+  { id: 'arrange', label: 'Arrange delivery with us', detail: 'Use your own courier or forwarder. We will message you to agree the details.', fee: 0, arranged: true },
+];
+
+/** Shipping choices for an address. Pickup is offered separately (PICKUP). */
+export function deliveryOptions(country: string, state = ''): DeliveryOption[] {
+  if (country !== 'NG') return INTERNATIONAL;
+  return state === 'Lagos' ? LAGOS : NATIONWIDE;
 }

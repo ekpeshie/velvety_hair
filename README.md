@@ -22,7 +22,7 @@ npm run build      # production build in dist/
 
 1. **Products.** Edit `src/data/products.ts`. Every name, price, spec and policy there is sample content.
 2. **Photos.** Put product photos in `public/images/`. On each product, set `image` to the main photo and list more angles of the same unit (sides, back, close-ups) in `images`, e.g. `images: ['images/body-wave-side.jpg', 'images/body-wave-back.jpg']`. The product page shows them as a swipeable gallery with thumbnails. Products without a photo show brand texture artwork.
-3. **Delivery fees.** Set them in `src/data/products.ts`: the Nigeria options, and the DHL and FedEx fees for each zone (UK and Europe, US and Canada, rest of the world). All fees are in naira.
+3. **Delivery fees.** Set them in `src/data/products.ts`: the three Lagos zones (and the areas each covers), the nationwide courier, and studio pickup. The Lagos and nationwide fees there are starter values: confirm them with your dispatch rider and courier. Abroad (UK, US and Canada only, see `src/data/countries.ts`) shipping is quoted on WhatsApp after the order.
 4. **Payments.** Add two environment variables to the Vercel project (Settings, Environment Variables, for Production and Preview), then redeploy:
    - `VITE_PAYSTACK_PUBLIC_KEY`: your Paystack public key (`pk_test_...` while testing, `pk_live_...` when live). Without it, checkout runs in demo mode and takes no money.
    - `PAYSTACK_SECRET_KEY`: your Paystack secret key (`sk_test_...` / `sk_live_...`). Server only; never put it in a `VITE_` variable or in the code.

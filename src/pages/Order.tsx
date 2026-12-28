@@ -36,7 +36,7 @@ export function OrderConfirmed({ id }: { id: string }) {
               <div className="totals">
                 <div className="row-between">
                   <span>{order.delivery}</span>
-                  <span>{order.fee ? money(order.fee) : 'Free'}</span>
+                  <span>{order.shippingQuoted ? 'Quoted on WhatsApp' : order.fee ? money(order.fee) : 'Free'}</span>
                 </div>
                 <div className="row-between total">
                   <span>Total</span>

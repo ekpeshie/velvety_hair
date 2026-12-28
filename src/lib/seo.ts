@@ -14,7 +14,7 @@ import { FAQ } from '../data/faq';
 export const SITE_URL = 'https://www.velvetyhairs.store';
 export const SITE_NAME = 'Velvety Hairs';
 const DEFAULT_IMAGE = `${SITE_URL}/og-image.jpg`;
-const BRAND_DESC = 'Premium human-hair wigs with HD lace, pre-plucked and ready to wear. Delivered across Nigeria and worldwide.';
+const BRAND_DESC = 'Premium human-hair wigs with HD lace, pre-plucked and ready to wear. Delivered across Nigeria and to the UK, the US and Canada.';
 
 export type PageMeta = {
   title: string;
@@ -138,7 +138,7 @@ export function metaFor(path: string): PageMeta {
     );
 
   if (clean === '/faq')
-    return base('/faq', `Questions about our wigs, delivery and payment | ${SITE_NAME}`, 'Lengths, lace types, colouring, delivery in Nigeria and abroad, paying from outside Nigeria, and returns.', {
+    return base('/faq', `Questions about our wigs, delivery and payment | ${SITE_NAME}`, 'Lengths, lace types, colouring, delivery in Lagos, Nigeria, the UK, the US and Canada, paying from abroad, and returns.', {
       jsonLd: [
         {
           '@context': 'https://schema.org',

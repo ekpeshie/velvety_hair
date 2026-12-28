@@ -15,6 +15,8 @@ export type Order = {
   fee: number;
   total: number;
   paid: boolean;
+  /** shipping abroad is quoted after the order, so it is not in the total */
+  shippingQuoted?: boolean;
   /** paid with Paystack test keys: no real money moved */
   test?: boolean;
 };
