@@ -10,6 +10,7 @@ import { Checkout } from './pages/Checkout';
 import { OrderConfirmed } from './pages/Order';
 import { Care, Faq } from './pages/Info';
 import { NotFound } from './pages/NotFound';
+import { Admin } from './pages/Admin';
 import { metaFor, applyHead } from './lib/seo';
 
 function route(path: string): { page: JSX.Element } {
@@ -24,6 +25,7 @@ function route(path: string): { page: JSX.Element } {
   if ((m = match('/order/:id', path))) return { page: <OrderConfirmed id={m.id} /> };
   if (path === '/care') return { page: <Care /> };
   if (path === '/faq') return { page: <Faq /> };
+  if (path === '/admin') return { page: <Admin /> };
   return { page: <NotFound /> };
 }
 

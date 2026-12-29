@@ -36,11 +36,27 @@ npm run build      # production build in dist/
 
 ## Adding or changing a product
 
-Every wig lives in one file, `src/data/products.ts`, and its photos live in `public/images/`. Change them on GitHub and the live site rebuilds itself in about a minute.
+**The easy way: the shop admin.** Go to `https://www.velvetyhairs.store/admin`, sign in with your admin password, and use **Add a wig**, **Edit** or **Remove**. You can upload photos from your phone or computer; they are resized automatically. Saving updates the live site in about a minute.
+
+Set it up once:
+
+1. **Make a GitHub key** so the site can save to your repository. On github.com: your photo > **Settings** > **Developer settings** > **Personal access tokens** > **Fine-grained tokens** > **Generate new token**. Give it a name (e.g. "Velvety shop admin"), set an expiry (up to a year; put a reminder in your calendar), under **Repository access** choose **Only select repositories** and pick `velvety_hair`, and under **Permissions > Repository permissions** set **Contents** to **Read and write**. Generate it and copy it.
+2. **In Vercel** (project > Settings > Environment Variables, Production only), add:
+   - `GITHUB_TOKEN`: the key from step 1 (type: Secret)
+   - `GITHUB_REPO`: `ekpeshie/velvety_hair`
+   - `ADMIN_PASSWORD`: a password of at least 10 characters that only you know (type: Secret)
+3. **Redeploy** (Deployments > the newest one > Redeploy) so the site picks up the new settings.
+
+The admin page is not linked anywhere and is kept out of search, but anyone with the password can change the shop, so keep it private. If the key expires, saving shows an error: make a new key and replace `GITHUB_TOKEN`.
+
+**By hand on GitHub** (or if you prefer):
+
+
+Every wig lives in one file, `src/data/products.ts` (as plain JSON between the `catalogue:start` and `catalogue:end` lines, so keep double quotes and no trailing commas), and its photos live in `public/images/`. Change them on GitHub and the live site rebuilds itself in about a minute.
 
 **1. Upload the photos.** On github.com, open the repository, go into `public/images`, choose **Add file > Upload files**, drop in the photos and **Commit changes**. Use short names with no spaces, like `silky-straight-front.jpg`, `silky-straight-side.jpg`. Portrait photos (4:5, about 1600 x 2000 px) on a plain background look best. Keep each under about 400 KB.
 
-**2. Add the wig.** Open `src/data/products.ts`, click the pencil (Edit), and copy an existing block inside `PRODUCTS` (from `{` to `},`). Paste it below and change the values:
+**2. Add the wig.** Open `src/data/products.ts`, click the pencil (Edit), and copy an existing block inside `PRODUCTS` (from `{` to `},`). Paste it below and change the values. The example below has comments for explanation; in the file, use double quotes and leave the comments out:
 
 ```ts
   {
@@ -88,6 +104,7 @@ api/
   verify.ts             confirms a payment with Paystack (Vercel function)
   rates.ts              daily exchange rates for showing prices abroad
   paystack-webhook.ts   sends each paid order to the shop's WhatsApp
+  admin.ts              the shop admin: reads and saves the catalogue on GitHub
   _lib/pricing.ts       prices a bag from the catalogue
 ```
 

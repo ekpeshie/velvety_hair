@@ -49,7 +49,7 @@ write(
     .map((p) => `  <url><loc>${SITE_URL}${p === '/' ? '/' : p}</loc><lastmod>${today}</lastmod></url>`)
     .join('\n')}\n</urlset>\n`,
 );
-write(resolve(dist, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /checkout\nDisallow: /order/\nDisallow: /api/\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
+write(resolve(dist, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /checkout\nDisallow: /order/\nDisallow: /admin\nDisallow: /api/\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
 
 rmSync(ssr, { recursive: true, force: true });
 console.log(`prerendered ${paths.length} pages, sitemap.xml, robots.txt, app.html`);

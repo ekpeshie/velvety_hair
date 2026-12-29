@@ -149,7 +149,7 @@ export function metaFor(path: string): PageMeta {
     });
 
   // Checkout, order pages and anything unknown: usable, but kept out of search.
-  const title = clean === '/checkout' ? 'Checkout' : clean.startsWith('/order/') ? 'Order confirmed' : 'Page not found';
+  const title = clean === '/checkout' ? 'Checkout' : clean === '/admin' ? 'Shop admin' : clean.startsWith('/order/') ? 'Order confirmed' : 'Page not found';
   return base(clean, `${title} | ${SITE_NAME}`, BRAND_DESC, { noindex: true });
 }
 

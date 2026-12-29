@@ -21,6 +21,10 @@ React 18 + TypeScript + Vite. No UI library, no router library, no CSS framework
 - SEO: every public page is prerendered at build time (`src/entry-server.tsx` + `scripts/prerender.mjs`) and served by Vercel with `cleanUrls`. Titles, descriptions, canonicals, share tags and JSON-LD come from `metaFor()` in `src/lib/seo.ts`; a new public page needs an entry there and in `publicPaths()` (which also feeds `sitemap.xml`). Code that runs while rendering must not touch `window`, `document` or `localStorage` without a `typeof window` guard (Node has its own `navigator`, so do not test that).
 - Accessibility: real buttons and labels, 44px touch targets, visible focus, text contrast 4.5:1.
 
+## Catalogue and the shop admin
+- The catalogue is plain JSON between `// catalogue:start` and `// catalogue:end` in `src/data/products.ts`. The shop admin (`/admin`, `src/pages/Admin.tsx` + `api/admin.ts`) rewrites that block and commits it, with any new photos, straight to `main` on GitHub. Keep it valid JSON and keep the markers.
+- Because the admin commits to `main`, `main` can move on without you: fetch and merge `origin/main` into your branch before pushing, never force-push over it.
+
 ## Not done yet (good next tasks)
 - Order storage (a database) and a private orders page. Payment verification (`api/verify.ts`) and WhatsApp order alerts (`api/paystack-webhook.ts`, via CallMeBot) are done.
 - Real product photos and a multi-image gallery on the product page
