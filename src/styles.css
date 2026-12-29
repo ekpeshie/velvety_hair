@@ -1,8 +1,9 @@
 /*
   VOICE   calm, warm, quietly expensive: a stylist you trust
-  IDEA    blush paper and lots of air: products on soft tiles, cocoa ink, one cocoa block at the foot
+  IDEA    clean white and lots of air: products on soft tiles, cocoa ink, one cocoa block at the foot
   PICTURE the campaign photo opens the site; product photos sit on blush tiles
-  COLOUR  blush-soft page, cocoa #4A1D15 for headings, links and prices, espresso for body text
+  COLOUR  white page, blush for accents (photo tiles, selected states), cocoa #4A1D15 for headings,
+          links and prices, espresso for body text
   TYPE    Cormorant Garamond italic for voice, Inter for everything functional
 */
 
@@ -14,6 +15,7 @@
   --cocoa: #4a1d15;
   --cocoa-deep: #2b0e09;
   --blush: #fae3e3;
+  --paper: #ffffff; /* the page */
   --blush-soft: #fcf4f2;
   --blush-sunken: #f5e6e3;
   --caramel: #a36a50;
@@ -24,7 +26,7 @@
   --accent-light: #8a543d;
   /* faded cocoa for inactive tabs: 3.5:1 on the page, so only on large text */
   --cocoa-faded: #9c7a70;
-  --line: #e6d2ce;
+  --line: #ebe4e2;
   --line-dark: #4d423e;
   --danger: #a3392a;
   /* hair colour swatches for the colour filter */
@@ -65,7 +67,7 @@ html {
 }
 body {
   margin: 0;
-  background: var(--blush-soft);
+  background: var(--paper);
   color: var(--ink);
   font: 16px/1.55 var(--sans);
   overflow-x: clip;
@@ -239,7 +241,7 @@ main:focus {
   padding-top: clamp(32px, 5vw, 56px);
 }
 .band-light {
-  background: var(--blush-soft);
+  background: var(--paper);
 }
 .band-dark {
   background: var(--espresso);
@@ -399,7 +401,7 @@ main:focus {
   position: sticky;
   top: 0;
   z-index: 30;
-  background: rgb(252 244 242 / 0.92);
+  background: rgb(255 255 255 / 0.92);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   color: var(--cocoa);
@@ -487,7 +489,7 @@ main:focus {
   gap: var(--space-6);
   min-height: max(520px, calc(100svh - var(--header-h) - 36px));
   padding: var(--space-8) 0 var(--space-12);
-  background: var(--blush-soft);
+  background: var(--paper);
   color: var(--cocoa);
 }
 .stage-intro {
@@ -1519,7 +1521,7 @@ textarea {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  background: rgb(252 244 242 / 0.85);
+  background: rgb(255 255 255 / 0.88);
   color: var(--cocoa);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
@@ -1542,7 +1544,7 @@ textarea {
   margin: 0;
   padding: 4px 10px;
   border-radius: var(--radius-pill);
-  background: rgb(252 244 242 / 0.85);
+  background: rgb(255 255 255 / 0.88);
   color: var(--cocoa);
   font: 500 12px/16px var(--sans);
   font-variant-numeric: tabular-nums;
@@ -1756,7 +1758,7 @@ textarea {
   right: 0;
   bottom: 0;
   width: min(440px, 100%);
-  background: var(--blush-soft);
+  background: var(--paper);
   display: flex;
   flex-direction: column;
   transform: translateX(100%);
@@ -2370,7 +2372,7 @@ legend.co-h {
     right: 0;
     flex-direction: column;
     gap: 0;
-    background: var(--blush-soft);
+    background: var(--paper);
     border-bottom: 1px solid var(--line);
     padding: var(--space-2) max(5vw, 16px) var(--space-4);
   }
