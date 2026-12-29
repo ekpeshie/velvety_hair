@@ -1776,8 +1776,8 @@ textarea {
 .qty {
   display: inline-flex;
   align-items: center;
-  border: 1px solid var(--ink-muted);
-  border-radius: var(--radius-pill);
+  border: 1px solid var(--line);
+  border-radius: 0;
   flex: none;
 }
 .qty button {
@@ -1788,7 +1788,7 @@ textarea {
   background: none;
   border: 0;
   cursor: pointer;
-  border-radius: var(--radius-pill);
+  border-radius: 0;
 }
 .qty span {
   min-width: 24px;
@@ -1918,7 +1918,9 @@ textarea {
   border-bottom: 1px solid var(--line);
 }
 .drawer-title {
-  font: italic 500 30px/1.1 var(--serif);
+  font: 500 14px/1.2 var(--sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   margin: 0;
 }
 .drawer-empty {
@@ -1947,7 +1949,8 @@ textarea {
 .line-media {
   width: 84px;
   aspect-ratio: 4 / 5;
-  border-radius: var(--radius-sm);
+  border-radius: 0;
+  background: var(--tile);
   overflow: hidden;
   flex: none;
 }
@@ -1970,7 +1973,8 @@ textarea {
   gap: var(--space-3);
 }
 .line-name {
-  font: 600 20px/1.2 var(--serif);
+  font: 400 16px/1.3 var(--sans);
+  color: var(--cocoa);
 }
 .line-actions {
   display: flex;
@@ -1992,7 +1996,7 @@ textarea {
 .panel {
   background: #fff;
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border-radius: 0;
   padding: var(--space-6);
   margin: 0 0 var(--space-6);
   display: grid;
@@ -2084,9 +2088,11 @@ textarea {
   min-width: 0;
 }
 .co-h {
-  font: 600 20px/1.3 var(--sans);
-  color: var(--cocoa);
-  margin: 0 0 var(--space-1);
+  font: 500 13px/1.2 var(--sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--espresso);
+  margin: 0 0 var(--space-2);
   padding: 0;
 }
 legend.co-h {
@@ -2112,7 +2118,7 @@ legend.co-h {
   min-height: 56px;
   padding: 24px 14px 8px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 0;
   background: #fff;
   font-size: 16px;
   color: var(--ink);
@@ -2170,30 +2176,29 @@ legend.co-h {
 .co-switch {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 12px;
-  background: var(--blush-sunken);
+  gap: 6px;
 }
 .co-switch button {
-  min-height: 48px;
-  border: 0;
-  border-radius: 9px;
-  background: none;
+  min-height: 52px;
+  border: 1px solid transparent;
+  background: var(--tile);
   color: var(--ink-muted);
-  font: 500 16px/1 var(--sans);
+  font: 400 16px/1 var(--sans);
   cursor: pointer;
 }
+.co-switch button:hover {
+  border-color: var(--line);
+}
 .co-switch button.is-on {
-  background: #fff;
-  color: var(--cocoa);
-  box-shadow: 0 1px 3px rgb(74 29 21 / 0.12);
+  border-color: var(--espresso);
+  background: var(--paper);
+  color: var(--espresso);
 }
 
 /* shipping methods: one joined list */
 .methods {
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 0;
   background: #fff;
   overflow: hidden;
 }
@@ -2210,7 +2215,7 @@ legend.co-h {
 }
 .method.is-on {
   background: var(--blush-soft);
-  box-shadow: inset 0 0 0 1px var(--cocoa);
+  box-shadow: inset 0 0 0 1px var(--espresso);
 }
 .method input {
   width: 18px;
@@ -2226,8 +2231,8 @@ legend.co-h {
   gap: 2px;
 }
 .method-label {
-  font-weight: 600;
-  color: var(--cocoa);
+  font-weight: 500;
+  color: var(--espresso);
 }
 .method-date {
   font-size: 15px;
@@ -2241,8 +2246,16 @@ legend.co-h {
   margin: 0;
 }
 .co-pay {
-  min-height: 56px;
+  width: 100%;
+  min-height: 60px;
   font-size: 17px;
+}
+.btn-buy:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.btn-block {
+  width: 100%;
 }
 
 /* summary column */
@@ -2264,15 +2277,13 @@ legend.co-h {
   aspect-ratio: 1;
   flex: none;
   border: 1px solid var(--line);
-  border-radius: 10px;
-  background: #fff;
+  background: var(--tile);
 }
 .co-thumb img,
 .co-thumb svg {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 9px;
 }
 .co-qty {
   position: absolute;
@@ -2288,7 +2299,6 @@ legend.co-h {
   text-align: center;
 }
 .co-line-name {
-  font-weight: 500;
   color: var(--cocoa);
 }
 .co-price {
@@ -2302,10 +2312,11 @@ legend.co-h {
 }
 .co-total {
   align-items: baseline;
-  padding-top: var(--space-2);
-  font-size: 22px;
-  font-weight: 600;
-  color: var(--cocoa);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--espresso);
 }
 .co-total small {
   font-size: 12px;

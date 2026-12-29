@@ -52,7 +52,7 @@ export function OrderConfirmed({ id }: { id: string }) {
         ) : (
           <p className="lede-dark">Your order is confirmed. Check your email for the receipt.</p>
         )}
-        <Link to="/shop" className="btn btn-primary">
+        <Link to="/shop" className="btn-square">
           Keep shopping
         </Link>
       </div>

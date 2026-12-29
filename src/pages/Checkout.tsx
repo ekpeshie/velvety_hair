@@ -362,7 +362,7 @@ export function Checkout() {
                 {payError}
               </p>
             )}
-            <button className="btn btn-primary btn-block co-pay" type="submit" disabled={!!busy}>
+            <button className="btn-buy co-pay" type="submit" disabled={!!busy}>
               {busy === 'confirming' ? 'Confirming payment…' : busy ? 'Processing…' : PAYSTACK_KEY ? `Pay now · ${money(total)}` : `Place order · ${money(total)}`}
             </button>
             {fx}

@@ -90,7 +90,7 @@ export function CartDrawer() {
                 Delivery is worked out at checkout.{code !== 'NGN' && ' Prices are a guide: you pay in naira.'}
               </p>
               <button
-                className="btn btn-primary btn-block"
+                className="btn-buy btn-block"
                 tabIndex={open ? 0 : -1}
                 onClick={() => {
                   setOpen(false);
