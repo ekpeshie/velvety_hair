@@ -3,7 +3,7 @@ import { Link, usePath } from '../lib/router';
 import { useCart } from '../store/cart';
 import { CURRENCIES, useCurrency, type CurrencyCode } from '../lib/currency';
 import { asset } from '../lib/format';
-import { BagIcon, CloseIcon, MenuIcon } from './Icons';
+import { CloseIcon, MenuIcon } from './Icons';
 
 const NAV = [
   { to: '/shop', label: 'Shop all' },
@@ -37,20 +37,21 @@ export function Header() {
               </Link>
             ))}
           </nav>
-          <label className="currency">
-            <span className="sr-only">Show prices in</span>
-            <select value={code} onChange={(e) => setCode(e.target.value as CurrencyCode)}>
-              {CURRENCIES.map((c) => (
-                <option key={c.code} value={c.code}>
-                  {c.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button className="icon-btn bag-btn" onClick={() => setOpen(true)} aria-label={`Open bag, ${count} item${count === 1 ? '' : 's'}`}>
-            <BagIcon />
-            {count > 0 && <span className="bag-count">{count}</span>}
-          </button>
+          <div className="header-utils">
+            <label className="currency">
+              <span className="sr-only">Show prices in</span>
+              <select value={code} onChange={(e) => setCode(e.target.value as CurrencyCode)}>
+                {CURRENCIES.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.code}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button className="bag-btn" onClick={() => setOpen(true)} aria-label={`Open bag, ${count} item${count === 1 ? '' : 's'}`}>
+              Bag ({count})
+            </button>
+          </div>
         </div>
       </header>
     </>
