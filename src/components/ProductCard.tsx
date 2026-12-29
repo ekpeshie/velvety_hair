@@ -1,10 +1,11 @@
-import { useState, type KeyboardEvent } from 'react';
+import { useState } from 'react';
 import { TEXTURES, lengthsOf, type Product } from '../data/products';
 import { useCart } from '../store/cart';
 import { Link } from '../lib/router';
 import { asset } from '../lib/format';
 import { useMoney } from '../lib/currency';
 import { TextureArt } from './TextureArt';
+import { LengthPicker } from './LengthPicker';
 
 export function ProductImage({ product, eager }: { product: Product; eager?: boolean }) {
   return product.image ? (
@@ -34,16 +35,6 @@ export function ProductCard({ product }: { product: Product }) {
   const [added, setAdded] = useState(false);
   const href = `/product/${product.slug}`;
 
-  const onLengthKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
-    if (!step) return;
-    e.preventDefault();
-    const next = lengths[(lengths.indexOf(length) + step + lengths.length) % lengths.length];
-    setLength(next);
-    const buttons = e.currentTarget.querySelectorAll<HTMLButtonElement>('.len');
-    buttons[lengths.indexOf(next)]?.focus();
-  };
-
   const addToBag = () => {
     add(product.slug, length, 1);
     setAdded(true);
@@ -67,22 +58,7 @@ export function ProductCard({ product }: { product: Product }) {
         <p className="price" aria-live="polite">
           {money(product.prices[length])}
         </p>
-        {/* one Tab stop for the group; arrow keys move between lengths */}
-        <div className="card-lengths" role="radiogroup" aria-label={`${product.name} length`} onKeyDown={onLengthKey}>
-          {lengths.map((l) => (
-            <button
-              key={l}
-              type="button"
-              role="radio"
-              aria-checked={l === length}
-              tabIndex={l === length ? 0 : -1}
-              className={`len ${l === length ? 'is-on' : ''}`}
-              onClick={() => setLength(l)}
-            >
-              {l}″
-            </button>
-          ))}
-        </div>
+        <LengthPicker lengths={lengths} value={length} onChange={setLength} label={`${product.name} length`} />
         <button type="button" className={`card-add ${added ? 'is-added' : ''}`} onClick={addToBag} aria-label={`Add ${product.name}, ${length} inch, to bag`}>
           {added ? 'Added to bag' : 'Add to bag'}
         </button>

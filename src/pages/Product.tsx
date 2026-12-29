@@ -5,9 +5,15 @@ import { useMoney } from '../lib/currency';
 import { useCart } from '../store/cart';
 import { ProductCard } from '../components/ProductCard';
 import { ProductGallery } from '../components/ProductGallery';
-import { CheckIcon, MinusIcon, PlusIcon } from '../components/Icons';
+import { LengthPicker } from '../components/LengthPicker';
+import { MinusIcon, PlusIcon } from '../components/Icons';
 import { NotFound } from './NotFound';
 
+/*
+ * The product page: the unit's photos on the left (a two-column grid on wide screens,
+ * a swipeable gallery on phones) and a sticky column on the right with the name,
+ * price, lengths, Add to bag and the details.
+ */
 export function ProductPage({ slug }: { slug: string }) {
   const product = getProduct(slug);
   if (!product) return <NotFound />;
@@ -17,26 +23,22 @@ export function ProductPage({ slug }: { slug: string }) {
 
   return (
     <>
-      <section className="band band-light page-top">
-        <div className="wrap">
-          <nav className="crumbs small" aria-label="Breadcrumb">
-            <Link to="/shop">Shop</Link> <span aria-hidden="true">/</span> <Link to={`/shop/${texture.id}`}>{texture.label}</Link>{' '}
-            <span aria-hidden="true">/</span> <span aria-current="page">{product.name}</span>
+      <section className="pdp">
+        <div className="pdp-media">
+          <ProductGallery product={product} />
+        </div>
+        <div className="pdp-side">
+          <nav className="crumbs" aria-label="Breadcrumb">
+            <Link to="/shop">Shop</Link> <span aria-hidden="true">/</span> <Link to={`/shop/${texture.id}`}>{texture.label}</Link>
           </nav>
-
-          <div className="pdp">
-            <div className="pdp-stage">
-              <ProductGallery product={product} />
-            </div>
-            <ProductInfo product={product} />
-          </div>
+          <ProductInfo product={product} />
         </div>
       </section>
 
       {related.length > 0 && (
-        <section className="band band-light band-tight-top" aria-labelledby="related-title">
+        <section className="band band-light" aria-labelledby="related-title">
           <div className="wrap">
-            <h2 id="related-title" className="h2 h2-spaced">
+            <h2 id="related-title" className="section-label">
               You may also love
             </h2>
             <div className="grid-products">
@@ -56,7 +58,6 @@ function ProductInfo({ product }: { product: Product }) {
   const { add, setOpen } = useCart();
   const [length, setLength] = useState(product.defaultLength);
   const [qty, setQty] = useState(1);
-  const [added, setAdded] = useState(false);
 
   const lengths = lengthsOf(product);
   const price = product.prices[length] ?? product.prices[product.defaultLength];
@@ -64,85 +65,91 @@ function ProductInfo({ product }: { product: Product }) {
 
   const addToBag = () => {
     add(product.slug, length, qty);
-    setAdded(true);
     setOpen(true);
-    window.setTimeout(() => setAdded(false), 2000);
   };
 
   return (
     <div className="pdp-info">
-      <h1 className="display-dark">{product.name}</h1>
+      {product.badge && <span className={`badge badge-inline ${product.badge === 'New in' ? 'badge-dark' : 'badge-light'}`}>{product.badge}</span>}
+      <h1 className="pdp-name">{product.name}</h1>
+      <p className="pdp-sub">
+        {texture.label} · {product.lace} · {product.density} · {product.colour}
+      </p>
       <p className="pdp-price" aria-live="polite">
         {money(price)}
       </p>
-      <p className="lede-dark">{product.blurb}</p>
+      <p className="pdp-blurb">{product.blurb}</p>
 
-      <fieldset className="lengths">
-        <legend>
-          Length <span className="muted">· {length} inch</span>
-        </legend>
-        <div className="pill-row">
-          {lengths.map((l) => (
-            <label key={l} className={`pill ${l === length ? 'is-active' : ''}`}>
-              <input type="radio" name="length" value={l} checked={l === length} onChange={() => setLength(l)} />
-              {l}"
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <div className="pdp-field">
+        <p className="pdp-label" id="pdp-length">
+          Length <span>{length} inch</span>
+        </p>
+        <LengthPicker lengths={lengths} value={length} onChange={setLength} label={`${product.name} length`} className="pdp-lengths" />
+      </div>
 
-      <div className="buy-row">
-        <div className="qty qty-lg" role="group" aria-label="Quantity">
-          <button onClick={() => setQty(Math.max(1, qty - 1))} aria-label="Decrease quantity">
+      <div className="pdp-buy">
+        <div className="qty-sq" role="group" aria-label="Quantity">
+          <button type="button" onClick={() => setQty(Math.max(1, qty - 1))} aria-label="Decrease quantity" disabled={qty === 1}>
             <MinusIcon size={18} />
           </button>
           <span aria-live="polite">{qty}</span>
-          <button onClick={() => setQty(Math.min(10, qty + 1))} aria-label="Increase quantity">
+          <button type="button" onClick={() => setQty(Math.min(10, qty + 1))} aria-label="Increase quantity" disabled={qty === 10}>
             <PlusIcon size={18} />
           </button>
         </div>
-        <button className="btn btn-primary btn-grow" onClick={addToBag}>
-          {added ? (
-            <>
-              <CheckIcon size={18} /> Added
-            </>
-          ) : (
-            `Add to bag · ${money(price * qty)}`
-          )}
+        <button type="button" className="btn-buy" onClick={addToBag}>
+          Add to bag <span aria-hidden="true">·</span> {money(price * qty)}
         </button>
       </div>
 
-      <dl className="specs">
-        <div>
-          <dt>Texture</dt>
-          <dd>{texture.label}</dd>
-        </div>
-        <div>
-          <dt>Lace</dt>
-          <dd>{product.lace}</dd>
-        </div>
-        <div>
-          <dt>Density</dt>
-          <dd>{product.density}</dd>
-        </div>
-        <div>
-          <dt>Colour</dt>
-          <dd>{product.colour}</dd>
-        </div>
-        <div>
-          <dt>Hair</dt>
-          <dd>100% human hair</dd>
-        </div>
-      </dl>
-
-      <details className="acc">
-        <summary>Care</summary>
-        <p>Wash in cool water with a sulphate-free shampoo and conditioner. Detangle from the ends up with a wide-tooth comb. Air-dry on a stand and keep heat under 180°C.</p>
-      </details>
-      <details className="acc">
-        <summary>Delivery and returns</summary>
-        <p>Lagos delivery by dispatch rider, usually the next working day; nationwide by courier in 2 to 5 working days; or collect from our Lagos studio. We also ship to the UK, the US and Canada with DHL Express or FedEx, quoted after you order. Unworn units with the lace uncut can be returned within 7 days. (Sample policy: set your own.)</p>
-      </details>
+      <div className="pdp-acc">
+        <details className="acc" open>
+          <summary>Details</summary>
+          <dl className="specs">
+            <div>
+              <dt>Texture</dt>
+              <dd>{texture.label}</dd>
+            </div>
+            <div>
+              <dt>Lace</dt>
+              <dd>{product.lace}</dd>
+            </div>
+            <div>
+              <dt>Density</dt>
+              <dd>{product.density}</dd>
+            </div>
+            <div>
+              <dt>Colour</dt>
+              <dd>{product.colour}</dd>
+            </div>
+            <div>
+              <dt>Lengths</dt>
+              <dd>
+                {lengths[0]} to {lengths[lengths.length - 1]} inch
+              </dd>
+            </div>
+            <div>
+              <dt>Hair</dt>
+              <dd>100% human hair</dd>
+            </div>
+          </dl>
+        </details>
+        <details className="acc">
+          <summary>Care</summary>
+          <p>
+            Wash in cool water with a sulphate-free shampoo and conditioner. Detangle from the ends up with a wide-tooth comb. Air-dry on a stand and keep heat under
+            180°C. <Link to="/care">The full care guide</Link>
+          </p>
+        </details>
+        <details className="acc">
+          <summary>Delivery and returns</summary>
+          <p>
+            Lagos delivery by dispatch rider, usually the next working day; nationwide by courier in 2 to 5 working days; or collect from our Lagos studio. We also ship
+            to the UK, the US and Canada with DHL Express or FedEx, quoted after you order. Unworn units with the lace uncut can be returned within 7 days. (Sample
+            policy: set your own.)
+          </p>
+        </details>
+      </div>
     </div>
   );
 }
