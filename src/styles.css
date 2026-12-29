@@ -2372,37 +2372,109 @@ legend.co-h {
 }
 
 /* ---------- Care + FAQ ---------- */
-.care-list {
+.info-page {
+  padding: clamp(40px, 6vw, 80px) 0 clamp(56px, 7vw, 96px);
+}
+.info-head {
+  max-width: 40em;
+  margin-bottom: clamp(32px, 5vw, 56px);
+}
+.info-head .section-label {
+  margin: 0 0 var(--space-4);
+}
+.info-head .h1 {
+  margin: 0 0 var(--space-4);
+}
+.info-head .lede-dark {
+  margin: 0;
+}
+.care-steps {
   list-style: none;
+  margin: 0;
   padding: 0;
-  margin: var(--space-6) 0 var(--space-12);
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-8) var(--space-6);
+  gap: var(--space-12) 20px;
 }
-.care-list li {
-  display: flex;
-  gap: var(--space-4);
+.care-steps li {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
   padding-top: var(--space-6);
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--espresso);
 }
 .care-num {
-  font: 600 44px/1 var(--serif);
-  color: var(--accent-light);
-  width: 32px;
-  flex: none;
+  font: 300 clamp(40px, 4vw, 56px) / 1 var(--sans);
+  letter-spacing: -0.02em;
+  color: var(--cocoa);
+  font-variant-numeric: tabular-nums;
 }
 .care-title {
-  font: italic 500 26px/1.15 var(--serif);
-  margin: 0 0 6px;
+  margin: var(--space-2) 0 0;
+  font: 500 13px/1.3 var(--sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--espresso);
 }
-.care-list p {
+.care-steps p {
   margin: 0;
+  max-width: 36em;
+  color: var(--ink-muted);
+  line-height: 1.6;
+}
+.info-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-8);
+  margin-top: clamp(40px, 5vw, 64px);
+}
+.text-link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--espresso);
+  text-underline-offset: 4px;
+}
+.faq-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(32px, 6vw, 96px);
+  align-items: start;
+}
+.faq-side {
+  position: sticky;
+  top: calc(var(--header-h) + 32px);
+  margin-bottom: 0;
+}
+.faq-help {
+  margin: var(--space-6) 0 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
   color: var(--ink-muted);
 }
+.faq-help a {
+  color: var(--espresso);
+  text-underline-offset: 3px;
+}
 .faq {
-  margin-top: var(--space-6);
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--espresso);
+}
+.faq .acc summary {
+  padding: 22px 0;
+  font: 400 18px/1.35 var(--sans);
+  color: var(--espresso);
+}
+.faq .acc summary:hover {
+  color: var(--cocoa);
+}
+.faq .acc p {
+  margin: 0 0 var(--space-6);
+  max-width: 40em;
+  line-height: 1.65;
+}
+.faq .info-actions {
+  margin-top: var(--space-8);
 }
 
 /* ---------- Footer: pale blush, brand story, sign-up, link columns, a drawing in the corner ---------- */
@@ -2527,7 +2599,7 @@ legend.co-h {
   .shop .grid-products {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .care-list {
+  .care-steps {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -2668,6 +2740,12 @@ legend.co-h {
     background: var(--paper);
     border-top: 1px solid var(--line);
   }
+  .faq-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .faq-side {
+    position: static;
+  }
   .footer-top {
     gap: var(--space-8);
   }
@@ -2708,8 +2786,9 @@ legend.co-h {
     padding: 6px 8px;
     font-size: 10px;
   }
-  .care-list {
+  .care-steps {
     grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
   }
   .section-head {
     margin-bottom: var(--space-6);

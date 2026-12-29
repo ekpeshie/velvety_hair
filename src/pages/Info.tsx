@@ -12,27 +12,32 @@ const CARE = [
 
 export function Care() {
   return (
-    <section className="band band-light page-top">
-      <div className="wrap">
-        <div className="eyebrow">Wig care</div>
-        <h1 className="h1">Keep the wave.</h1>
-        <p className="lede-dark">Six habits that keep a unit soft, full and tangle-free for longer.</p>
-        <ol className="care-list">
+    <section className="info-page">
+      <div className="wrap-wide">
+        <header className="info-head">
+          <p className="section-label">Wig care</p>
+          <h1 className="h1">Keep the wave.</h1>
+          <p className="lede-dark">Six habits that keep a unit soft, full and tangle-free for longer.</p>
+        </header>
+        <ol className="care-steps">
           {CARE.map((c, i) => (
             <li key={c.title}>
               <span className="care-num" aria-hidden="true">
-                {i + 1}
+                {String(i + 1).padStart(2, '0')}
               </span>
-              <div>
-                <h2 className="care-title">{c.title}</h2>
-                <p>{c.body}</p>
-              </div>
+              <h2 className="care-title">{c.title}</h2>
+              <p>{c.body}</p>
             </li>
           ))}
         </ol>
-        <Link to="/shop" className="btn btn-primary">
-          Shop all units
-        </Link>
+        <div className="info-actions">
+          <Link to="/shop" className="btn-square">
+            Shop all units
+          </Link>
+          <Link to="/faq" className="text-link">
+            Questions? Read the FAQ
+          </Link>
+        </div>
       </div>
     </section>
   );
@@ -40,10 +45,20 @@ export function Care() {
 
 export function Faq() {
   return (
-    <section className="band band-light page-top">
-      <div className="wrap narrow">
-        <div className="eyebrow">Help</div>
-        <h1 className="h1">Questions, answered.</h1>
+    <section className="info-page">
+      <div className="wrap-wide faq-layout">
+        <header className="info-head faq-side">
+          <p className="section-label">Help</p>
+          <h1 className="h1">Questions, answered.</h1>
+          <p className="lede-dark">Lengths, lace, colouring, delivery, paying from abroad and returns.</p>
+          <p className="faq-help">
+            Still need help? Send us a message on{' '}
+            <a href="https://instagram.com/" target="_blank" rel="noreferrer">
+              Instagram
+            </a>{' '}
+            and we will get back to you.
+          </p>
+        </header>
         <div className="faq">
           {FAQ.map((f) => (
             <details key={f.q} className="acc">
@@ -51,6 +66,11 @@ export function Faq() {
               <p>{f.a}</p>
             </details>
           ))}
+          <div className="info-actions">
+            <Link to="/care" className="btn-square">
+              Read the care guide
+            </Link>
+          </div>
         </div>
       </div>
     </section>

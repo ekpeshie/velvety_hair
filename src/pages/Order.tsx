@@ -11,7 +11,7 @@ export function OrderConfirmed({ id }: { id: string }) {
         <div className="confirm-mark" aria-hidden="true">
           <CheckIcon size={28} />
         </div>
-        <div className="eyebrow">Order {id}</div>
+        <p className="section-label">Order {id}</p>
         <h1 className="h1">{order ? `Thank you, ${order.name.split(' ')[0]}.` : 'Thank you.'}</h1>
         {order ? (
           <>

@@ -34,6 +34,40 @@ npm run build      # production build in dist/
 10. **Policies.** Replace the sample delivery and returns text in `src/pages/Product.tsx` and `src/pages/Info.tsx`.
 11. **Deploy.** Vercel or Netlify. `vercel.json` and `public/_redirects` already send every path to `index.html`.
 
+## Adding or changing a product
+
+Every wig lives in one file, `src/data/products.ts`, and its photos live in `public/images/`. Change them on GitHub and the live site rebuilds itself in about a minute.
+
+**1. Upload the photos.** On github.com, open the repository, go into `public/images`, choose **Add file > Upload files**, drop in the photos and **Commit changes**. Use short names with no spaces, like `silky-straight-front.jpg`, `silky-straight-side.jpg`. Portrait photos (4:5, about 1600 x 2000 px) on a plain background look best. Keep each under about 400 KB.
+
+**2. Add the wig.** Open `src/data/products.ts`, click the pencil (Edit), and copy an existing block inside `PRODUCTS` (from `{` to `},`). Paste it below and change the values:
+
+```ts
+  {
+    slug: 'silky-straight',            // its web address: /product/silky-straight (lowercase, hyphens)
+    name: 'Silky Straight',
+    collection: 'The Signature Collection', // a new name here adds a new collection to the shop list
+    texture: 'straight',               // one of: straight, body-wave, deep-wave, water-wave, curly, bob
+    lace: '13×4 HD frontal',
+    density: '200%',
+    colour: 'Natural black',           // a new colour also needs a swatch in src/lib/filters.ts (swatchFor)
+    prices: { 16: 150000, 20: 172000, 24: 198000 }, // length in inches: price in naira, no commas
+    defaultLength: 20,                 // must be one of the lengths above
+    image: 'images/silky-straight-front.jpg',
+    images: ['images/silky-straight-side.jpg', 'images/silky-straight-back.jpg'], // optional, more angles
+    imagePosition: 'center 30%',       // optional, which part of the photo to keep when cropped
+    badge: 'New in',                   // optional: 'New in' or 'Bestseller'
+    blurb: 'One or two warm, short sentences about the wig.',
+    featured: true,                    // optional: show it in The edit on the home page
+  },
+```
+
+Then **Commit changes**. The wig appears in the shop, its texture and collection, the filters, search results and the sitemap.
+
+**To change a price or details**, edit the values in that wig's block the same way. **To remove a wig**, delete its block.
+
+If the site does not update, open the project in Vercel, go to Deployments, and look at the newest one: a red Error usually means a missing comma or quote in `products.ts`. Fix it the same way and commit again.
+
 ## Structure
 
 ```
