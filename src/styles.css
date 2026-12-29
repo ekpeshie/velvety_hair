@@ -721,101 +721,131 @@ main:focus {
 }
 
 /* ---------- Home sections ---------- */
+/* near edge to edge, lined up with the header */
+.wrap-wide {
+  padding: 0 clamp(16px, 2vw, 28px);
+}
+.home-section {
+  padding: clamp(56px, 7vw, 96px) 0 0;
+}
+.home-section:last-child {
+  padding-bottom: clamp(56px, 7vw, 96px);
+}
+.section-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+.section-row .section-label {
+  margin: 0;
+}
 .home-tabs {
   display: flex;
-  justify-content: center;
   flex-wrap: wrap;
-  gap: var(--space-2) clamp(20px, 4vw, 56px);
-  margin: 0 0 clamp(32px, 5vw, 56px);
+  gap: var(--space-2) var(--space-6);
 }
 .home-tab {
-  background: none;
-  border: 0;
-  padding: 4px 0;
   min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: none;
+  color: var(--ink-muted);
+  font: 500 13px/1 var(--sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   cursor: pointer;
-  font: italic 500 clamp(34px, 5vw, 64px) / 1.05 var(--serif);
-  letter-spacing: -0.01em;
-  color: var(--cocoa-faded);
-  transition: color 0.2s ease;
 }
-.home-tab:hover,
+.home-tab:hover {
+  color: var(--espresso);
+}
 .home-tab[aria-selected='true'] {
-  color: var(--cocoa);
-}
-.home-more {
-  display: flex;
-  justify-content: center;
-  margin-top: clamp(40px, 5vw, 64px);
+  color: var(--espresso);
+  border-bottom-color: var(--espresso);
 }
 
-.textures {
-  text-align: center;
-}
-.textures-intro {
-  margin: 0 0 var(--space-6);
-  color: var(--ink-muted);
-}
-.texture-list {
+/* shop by texture: a photo tile for each */
+.texture-tiles {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  justify-items: center;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 20px;
 }
-.texture-link {
-  position: relative;
-  display: inline-block;
+.texture-tile {
+  display: grid;
+  gap: 6px;
   text-decoration: none;
-  font: italic 500 clamp(40px, 6.4vw, 84px) / 1.08 var(--serif);
-  letter-spacing: -0.015em;
-  color: var(--cocoa);
+  color: var(--espresso);
 }
-.texture-link:hover .texture-word,
-.texture-link:focus-visible .texture-word {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.14em;
-}
-/* a photo of the texture floats beside the word on hover */
-.texture-peek {
-  position: absolute;
-  left: calc(100% + 24px);
-  top: 50%;
-  width: clamp(96px, 9vw, 140px);
-  aspect-ratio: 4 / 5;
-  border-radius: 999px;
+.texture-photo {
+  display: block;
+  aspect-ratio: 1;
   overflow: hidden;
-  opacity: 0;
-  transform: translateY(-50%) scale(0.9) rotate(-4deg);
-  transition:
-    opacity 0.3s ease,
-    transform 0.3s ease;
-  pointer-events: none;
+  background: var(--tile);
+  margin-bottom: var(--space-2);
 }
-.texture-peek img {
+.texture-photo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 0.6s ease;
 }
-@media (hover: hover) and (pointer: fine) {
-  .texture-link:hover .texture-peek {
-    opacity: 1;
-    transform: translateY(-50%) scale(1) rotate(-4deg);
-  }
+.texture-tile:hover .texture-photo img {
+  transform: scale(1.04);
+}
+.texture-name {
+  font: 500 13px/1.2 var(--sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.texture-tile:hover .texture-name {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.texture-count {
+  margin-left: 4px;
+  color: var(--ink-muted);
+  letter-spacing: 0;
+}
+.texture-note {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink-muted);
 }
 
+/* the story: a big photo beside the copy */
 .story {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(32px, 6vw, 96px);
+  gap: clamp(24px, 4vw, 72px);
   align-items: center;
 }
+.story-media {
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--tile);
+}
+.story-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+}
 .story-copy {
-  text-align: center;
   display: grid;
-  justify-items: center;
+  justify-items: start;
   gap: var(--space-6);
+  max-width: 34em;
+}
+.story-copy .section-label {
+  margin: 0;
+}
+.story-copy .display-md {
+  margin: 0;
 }
 .story-list {
   list-style: none;
@@ -823,29 +853,21 @@ main:focus {
   padding: 0;
   display: grid;
   gap: var(--space-4);
-  max-width: 30em;
+}
+.story-list li {
+  display: grid;
+  gap: 2px;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
 }
 .story-list strong {
-  display: block;
-  font: italic 500 26px/1.2 var(--serif);
-  color: var(--cocoa);
+  font: 500 13px/1.3 var(--sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--espresso);
 }
 .story-list span {
   color: var(--ink-muted);
-}
-.story-media {
-  justify-self: center;
-  width: min(100%, 480px);
-  aspect-ratio: 4 / 5;
-  border-radius: 999px;
-  overflow: hidden;
-  background: var(--blush-sunken);
-}
-.story-media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 30%;
 }
 
 /* ---------- Product cards: square tile, badge, name, line, price, lengths, Add to bag ---------- */
@@ -2419,6 +2441,10 @@ legend.co-h {
 }
 /* a square button with a heavier right and bottom edge, as on the product cards */
 .btn-square {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
   min-height: 56px;
   padding: 0 var(--space-6);
   border: 1px solid var(--line);
@@ -2548,9 +2574,24 @@ legend.co-h {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-6) var(--space-4);
   }
-  .story-media {
-    order: -1;
-    width: min(72%, 320px);
+  .texture-tiles {
+    grid-template-columns: repeat(6, 42%);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    margin-right: calc(-1 * clamp(16px, 2vw, 28px));
+    padding-right: clamp(16px, 2vw, 28px);
+  }
+  .texture-tiles::-webkit-scrollbar {
+    display: none;
+  }
+  .texture-tiles li {
+    scroll-snap-align: start;
+  }
+  .section-row .btn-square {
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    font-size: 14px;
   }
   .grid-products {
     gap: var(--space-8) var(--space-4);
@@ -2668,8 +2709,11 @@ legend.co-h {
   .news-form {
     flex-direction: column;
   }
-  .btn-square {
+  .news-form .btn-square {
     width: 100%;
+  }
+  .section-row {
+    flex-wrap: wrap;
   }
 }
 

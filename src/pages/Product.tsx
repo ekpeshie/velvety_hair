@@ -36,8 +36,8 @@ export function ProductPage({ slug }: { slug: string }) {
       </section>
 
       {related.length > 0 && (
-        <section className="band band-light" aria-labelledby="related-title">
-          <div className="wrap">
+        <section className="home-section related" aria-labelledby="related-title">
+          <div className="wrap-wide">
             <h2 id="related-title" className="section-label">
               You may also love
             </h2>

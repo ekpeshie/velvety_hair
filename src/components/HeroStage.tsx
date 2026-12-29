@@ -202,7 +202,7 @@ export function HeroStage() {
         </div>
       )}
 
-      <div className="stage-head wrap">
+      <div className="stage-head wrap-wide">
         <h1 className="stage-title">Hair that feels like velvet.</h1>
       </div>
 
@@ -241,7 +241,7 @@ export function HeroStage() {
         ))}
       </ul>
 
-      <div className="stage-foot wrap">
+      <div className="stage-foot wrap-wide">
         <div className="stage-info" aria-live={autoplaying ? 'off' : 'polite'} aria-atomic="true">
           <div className="stage-count">
             Unit <span>{pad(active + 1)}</span> / {pad(PRODUCTS.length)}
