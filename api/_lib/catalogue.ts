@@ -3,7 +3,7 @@
  * between the catalogue markers), check a product sent by the admin form, and write
  * the file back. Helpers only; Vercel skips files in api/_lib.
  */
-import { TEXTURES, type Product } from '../../src/data/products.js';
+import { TEXTURES, type Product, type Choice } from '../../src/data/products.js';
 
 export const CATALOGUE_PATH = 'src/data/products.ts';
 const START = '// catalogue:start\nexport const PRODUCTS: Product[] = ';
@@ -40,9 +40,27 @@ export function checkProduct(raw: unknown, knownImages: Set<string>): Product | 
   if (!collection) return 'Choose or type a collection.';
   if (!TEXTURES.some((t) => t.id === r.texture)) return 'Choose a texture.';
   const lace = text(r.lace, 40);
-  const density = text(r.density, 20);
-  const colour = text(r.colour, 40);
-  if (!lace || !density || !colour) return 'Fill in the lace, density and colour.';
+  if (!lace) return 'Fill in the lace.';
+  // colours and densities: lists of { name, extra }, standard first (or a single colour / density)
+  const choices = (list: unknown, single: unknown, max: number, what: string): Choice[] | string => {
+    const rows = Array.isArray(list) ? list : [{ name: single, extra: 0 }];
+    const out: Choice[] = [];
+    for (const row of rows) {
+      const { name, extra } = (row ?? {}) as Record<string, unknown>;
+      const n = text(name, max);
+      if (!n) return `Give every ${what} a name.`;
+      if (typeof extra !== 'number' || !Number.isInteger(extra) || extra < 0 || extra > 5_000_000) return `Check the extra price for ${n}: whole naira, 0 if it costs the same.`;
+      if (out.some((c) => c.name.toLowerCase() === n.toLowerCase())) return `${n} is listed twice.`;
+      out.push({ name: n, extra });
+    }
+    if (out.length === 0) return `Add at least one ${what}.`;
+    if (out.length > 12) return `Use at most 12 ${what}s.`;
+    return out;
+  };
+  const colours = choices(r.colours, r.colour, 40, 'colour');
+  if (typeof colours === 'string') return colours;
+  const densities = choices(r.densities, r.density, 20, 'density');
+  if (typeof densities === 'string') return densities;
   const blurb = text(r.blurb, 400);
   if (!blurb) return 'Write a short description.';
 
@@ -71,8 +89,11 @@ export function checkProduct(raw: unknown, knownImages: Set<string>): Product | 
     collection,
     texture: r.texture as Product['texture'],
     lace,
-    density,
-    colour,
+    density: densities[0].name,
+    colour: colours[0].name,
+    // the lists are kept only when there is a choice to make (or the standard one costs extra)
+    ...(colours.length > 1 || colours[0].extra ? { colours } : {}),
+    ...(densities.length > 1 || densities[0].extra ? { densities } : {}),
     prices,
     defaultLength,
     ...(photos[0] ? { image: photos[0] as string } : {}),

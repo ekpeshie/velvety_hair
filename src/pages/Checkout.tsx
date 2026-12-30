@@ -1,7 +1,7 @@
 import { useMemo, useState, type FormEvent, type InputHTMLAttributes } from 'react';
-import { PICKUP, deliveryOptions, getProduct, type DeliveryOption } from '../data/products';
+import { PICKUP, deliveryOptions, getProduct, type DeliveryOption, describeChoice } from '../data/products';
 import { NIGERIAN_STATES, countriesForSelect, countryName } from '../data/countries';
-import { lineTotal, useCart } from '../store/cart';
+import { lineTotal, useCart, lineKey } from '../store/cart';
 import { money } from '../lib/format';
 import { useCurrency } from '../lib/currency';
 import { Link, navigate } from '../lib/router';
@@ -127,7 +127,7 @@ export function Checkout() {
           phone: form.phone,
           name,
           details: {
-            items: lines.map((l) => `${getProduct(l.slug)!.name} ${l.length} inch x${l.qty}`).join(', '),
+            items: lines.map((l) => `${getProduct(l.slug)!.name} ${describeChoice(l)} x${l.qty}`).join('; '),
             delivery: option.arranged ? `${option.label} (shipping to be quoted)` : option.label,
             address,
             notes: form.notes.trim(),
@@ -219,14 +219,14 @@ export function Checkout() {
             {lines.map((l) => {
               const p = getProduct(l.slug)!;
               return (
-                <li key={p.slug + l.length}>
+                <li key={lineKey(l)}>
                   <div className="co-thumb">
                     <ProductImage product={p} />
                     <span className="co-qty">{l.qty}</span>
                   </div>
                   <div className="grow">
                     <div className="co-line-name">{p.name}</div>
-                    <div className="muted small">{l.length} inch</div>
+                    <div className="muted small">{describeChoice(l)}</div>
                   </div>
                   <div className="co-price">{money(lineTotal(l))}</div>
                 </li>

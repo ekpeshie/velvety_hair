@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { getProduct } from '../data/products';
-import { lineTotal, useCart } from '../store/cart';
+import { getProduct, describeChoice } from '../data/products';
+import { lineTotal, useCart, lineKey } from '../store/cart';
 import { useCurrency } from '../lib/currency';
 import { Link, navigate } from '../lib/router';
 import { ProductImage } from './ProductCard';
@@ -48,7 +48,7 @@ export function CartDrawer() {
               {lines.map((l) => {
                 const p = getProduct(l.slug)!;
                 return (
-                  <li key={l.slug + l.length} className="line">
+                  <li key={lineKey(l)} className="line">
                     <div className="line-media">
                       <ProductImage product={p} />
                     </div>
@@ -57,22 +57,22 @@ export function CartDrawer() {
                         <div>
                           <div className="line-name">{p.name}</div>
                           <div className="muted small">
-                            {l.length} inch · {p.colour}
+                            {describeChoice(l)}
                           </div>
                         </div>
                         <div className="price-sm">{money(lineTotal(l))}</div>
                       </div>
                       <div className="line-actions">
                         <div className="qty" role="group" aria-label={`Quantity of ${p.name}`}>
-                          <button onClick={() => setQty(l.slug, l.length, l.qty - 1)} aria-label="Decrease quantity" tabIndex={open ? 0 : -1}>
+                          <button onClick={() => setQty(l, l.qty - 1)} aria-label="Decrease quantity" tabIndex={open ? 0 : -1}>
                             <MinusIcon size={16} />
                           </button>
                           <span aria-live="polite">{l.qty}</span>
-                          <button onClick={() => setQty(l.slug, l.length, l.qty + 1)} aria-label="Increase quantity" tabIndex={open ? 0 : -1}>
+                          <button onClick={() => setQty(l, l.qty + 1)} aria-label="Increase quantity" tabIndex={open ? 0 : -1}>
                             <PlusIcon size={16} />
                           </button>
                         </div>
-                        <button className="text-btn" onClick={() => remove(l.slug, l.length)} tabIndex={open ? 0 : -1}>
+                        <button className="text-btn" onClick={() => remove(l)} tabIndex={open ? 0 : -1}>
                           Remove
                         </button>
                       </div>

@@ -33,6 +33,10 @@
   /* hair colour swatches for the colour filter */
   --swatch-natural-black: #1f1a19;
   --swatch-chestnut: #6b3a26;
+  --swatch-honey: #c9955a;
+  --swatch-burgundy: #5e1a24;
+  --swatch-copper: #a4532a;
+  --swatch-grey: #a39e9b;
 
   --serif: 'Cormorant Garamond', Cormorant, Georgia, serif;
   --sans: Inter, 'Helvetica Neue', Arial, sans-serif;
@@ -1576,6 +1580,25 @@ textarea {
   min-height: 52px;
   font-size: 15px;
 }
+.choice-picker .len-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 14px;
+  white-space: nowrap;
+}
+.len-swatch {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--swatch);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.len-note {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
 .pdp-buy {
   width: 100%;
   display: flex;
@@ -2470,6 +2493,17 @@ legend.co-h {
   gap: var(--space-3);
   align-items: center;
 }
+.admin-narrow-wide {
+  max-width: 440px;
+}
+.admin-row.admin-choice {
+  grid-template-columns: minmax(0, 1fr) 140px auto auto;
+}
+@media (max-width: 600px) {
+  .admin-row.admin-choice {
+    grid-template-columns: minmax(0, 1fr) 110px;
+  }
+}
 .admin-default,
 .admin-check {
   display: inline-flex;
@@ -2990,7 +3024,9 @@ legend.co-h {
     z-index: 5;
     margin-left: calc(-1 * max(5vw, 16px));
     margin-right: calc(-1 * max(5vw, 16px));
-    width: auto;
+    /* edge to edge: the column width plus the page gutters it reaches into */
+    width: calc(100% + 2 * max(5vw, 16px));
+    box-sizing: border-box;
     padding: var(--space-3) max(5vw, 16px);
     background: var(--paper);
     border-top: 1px solid var(--line);

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
-import { TEXTURES, type Product, type Texture } from '../data/products';
+import { TEXTURES, colourChoices, densityChoices, type Product, type Texture } from '../data/products';
 import { asset, money } from '../lib/format';
 import { AdminOrders } from './AdminOrders';
 
@@ -12,6 +12,7 @@ import { AdminOrders } from './AdminOrders';
 
 type Photo = { path: string; preview: string; data?: string };
 type Row = { length: string; price: string };
+type ChoiceRow = { name: string; extra: string };
 type Draft = {
   originalSlug: string | null;
   slug: string;
@@ -21,8 +22,8 @@ type Draft = {
   newCollection: string;
   texture: Texture;
   lace: string;
-  density: string;
-  colour: string;
+  densities: ChoiceRow[];
+  colours: ChoiceRow[];
   rows: Row[];
   defaultLength: string;
   badge: '' | 'New in' | 'Bestseller';
@@ -52,8 +53,8 @@ const blank = (collection: string): Draft => ({
   newCollection: '',
   texture: 'straight',
   lace: '13×4 HD frontal',
-  density: '200%',
-  colour: 'Natural black',
+  densities: [{ name: '200%', extra: '0' }],
+  colours: [{ name: 'Natural black', extra: '0' }],
   rows: [
     { length: '18', price: '' },
     { length: '22', price: '' },
@@ -76,8 +77,8 @@ const fromProduct = (p: Product): Draft => ({
   newCollection: '',
   texture: p.texture,
   lace: p.lace,
-  density: p.density,
-  colour: p.colour,
+  densities: densityChoices(p).map((c) => ({ name: c.name, extra: String(c.extra) })),
+  colours: colourChoices(p).map((c) => ({ name: c.name, extra: String(c.extra) })),
   rows: Object.entries(p.prices)
     .sort((a, b) => Number(a[0]) - Number(b[0]))
     .map(([length, price]) => ({ length, price: String(price) })),
@@ -88,6 +89,10 @@ const fromProduct = (p: Product): Draft => ({
   imagePosition: p.imagePosition ?? 'center',
   photos: [p.image, ...(p.images ?? [])].filter(Boolean).map((path) => ({ path: path!, preview: asset(path!) })),
 });
+
+/** Form rows to { name, extra } for the server; blank rows are left out. */
+const toChoices = (rows: ChoiceRow[]) =>
+  rows.filter((r) => r.name.trim()).map((r) => ({ name: r.name.trim(), extra: Number(r.extra.replace(/[^\d]/g, '') || 0) }));
 
 /** Shrink a photo to at most 1600px on its long side, as a JPEG, before it is uploaded. */
 function shrink(file: File): Promise<{ data: string; preview: string }> {
@@ -168,7 +173,8 @@ export function Admin() {
 
   const collections = useMemo(() => [...new Set((products ?? []).map((p) => p.collection))], [products]);
   const laces = useMemo(() => [...new Set((products ?? []).map((p) => p.lace))], [products]);
-  const colours = useMemo(() => [...new Set((products ?? []).map((p) => p.colour))], [products]);
+  const colours = useMemo(() => [...new Set((products ?? []).flatMap((p) => colourChoices(p).map((c) => c.name)))], [products]);
+  const densityNames = useMemo(() => [...new Set((products ?? []).flatMap((p) => densityChoices(p).map((c) => c.name)))], [products]);
 
   if (!password || !products) {
     return (
@@ -338,8 +344,8 @@ export function Admin() {
       collection: d.collection === NEW ? d.newCollection : d.collection,
       texture: d.texture,
       lace: d.lace,
-      density: d.density,
-      colour: d.colour,
+      densities: toChoices(d.densities),
+      colours: toChoices(d.colours),
       prices,
       defaultLength: Number(d.defaultLength),
       badge: d.badge || undefined,
@@ -365,6 +371,64 @@ export function Admin() {
   };
 
   const lengths = d.rows.map((r) => r.length.trim()).filter(Boolean);
+
+  /** The colour or density list: name, extra price, standard first. */
+  const choiceRows = (key: 'colours' | 'densities', what: string, example: string, suggestions: string[]) => {
+    const rows = d[key];
+    const put = (next: ChoiceRow[]) => set({ [key]: next } as Partial<Draft>);
+    return (
+      <fieldset className="admin-block">
+        <legend className="co-h">{what === 'colour' ? 'Colours' : 'Densities'}</legend>
+        <p className="muted small admin-hint">
+          The first {what} is the standard one, shown first on the site. Add an extra price if a {what} costs more, or leave it at 0.
+        </p>
+        <datalist id={`a-${key}-list`}>
+          {suggestions.map((n) => (
+            <option key={n} value={n} />
+          ))}
+        </datalist>
+        <div className="admin-rows">
+          {rows.map((r, i) => (
+            <div className="admin-row admin-choice" key={i}>
+              <div className="fl">
+                <input
+                  id={`a-${key}-${i}`}
+                  list={`a-${key}-list`}
+                  placeholder=" "
+                  value={r.name}
+                  onChange={(e) => put(rows.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))}
+                />
+                <label htmlFor={`a-${key}-${i}`}>{i === 0 ? `Standard ${what}, e.g. ${example}` : `${what[0].toUpperCase()}${what.slice(1)}`}</label>
+              </div>
+              <div className="fl">
+                <input
+                  id={`a-${key}-x-${i}`}
+                  inputMode="numeric"
+                  placeholder=" "
+                  value={r.extra}
+                  onChange={(e) => put(rows.map((x, j) => (j === i ? { ...x, extra: e.target.value } : x)))}
+                />
+                <label htmlFor={`a-${key}-x-${i}`}>Extra (₦)</label>
+              </div>
+              {i > 0 ? (
+                <button className="text-btn" type="button" onClick={() => put([r, ...rows.filter((_, j) => j !== i)])}>
+                  Make standard
+                </button>
+              ) : (
+                <span className="muted small">Standard</span>
+              )}
+              <button className="text-btn" type="button" onClick={() => put(rows.filter((_, j) => j !== i))} disabled={rows.length === 1}>
+                Remove
+              </button>
+            </div>
+          ))}
+        </div>
+        <button className="btn-square" type="button" onClick={() => put([...rows, { name: '', extra: '0' }])}>
+          Add a {what}
+        </button>
+      </fieldset>
+    );
+  };
 
   return (
     <section className="admin">
@@ -437,26 +501,13 @@ export function Admin() {
               <label htmlFor="a-texture">Texture</label>
             </div>
           )}
-          <div className="co-row co-row-3">
+          <div className="admin-narrow-wide">
             <div className="fl">
               <input id="a-lace" list="a-laces" placeholder=" " value={d.lace} onChange={(e) => set({ lace: e.target.value })} />
               <label htmlFor="a-lace">Lace</label>
               <datalist id="a-laces">
                 {laces.map((l) => (
                   <option key={l} value={l} />
-                ))}
-              </datalist>
-            </div>
-            <div className="fl">
-              <input id="a-density" placeholder=" " value={d.density} onChange={(e) => set({ density: e.target.value })} />
-              <label htmlFor="a-density">Density, e.g. 200%</label>
-            </div>
-            <div className="fl">
-              <input id="a-colour" list="a-colours" placeholder=" " value={d.colour} onChange={(e) => set({ colour: e.target.value })} />
-              <label htmlFor="a-colour">Colour</label>
-              <datalist id="a-colours">
-                {colours.map((c) => (
-                  <option key={c} value={c} />
                 ))}
               </datalist>
             </div>
@@ -508,6 +559,9 @@ export function Admin() {
           </button>
           {!lengths.includes(d.defaultLength) && <p className="error">Choose which length is the standard one.</p>}
         </fieldset>
+
+        {choiceRows('colours', 'colour', 'Natural black', colours)}
+        {choiceRows('densities', 'density', '200%', densityNames)}
 
         <fieldset className="admin-block">
           <legend className="co-h">Photos</legend>

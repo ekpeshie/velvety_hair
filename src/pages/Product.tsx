@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { PRODUCTS, TEXTURES, getProduct, lengthsOf, type Product } from '../data/products';
+import { PRODUCTS, TEXTURES, colourChoices, densityChoices, getProduct, lengthsOf, priceFor, type Choice, type Product } from '../data/products';
+import { swatchFor } from '../lib/filters';
 import { Link } from '../lib/router';
 import { useMoney } from '../lib/currency';
 import { useCart } from '../store/cart';
 import { ProductCard } from '../components/ProductCard';
 import { ProductGallery } from '../components/ProductGallery';
-import { LengthPicker } from '../components/LengthPicker';
+import { ChoicePicker, LengthPicker } from '../components/LengthPicker';
 import { MinusIcon, PlusIcon } from '../components/Icons';
 import { NotFound } from './NotFound';
 
@@ -57,14 +58,21 @@ function ProductInfo({ product }: { product: Product }) {
   const money = useMoney();
   const { add, setOpen } = useCart();
   const [length, setLength] = useState(product.defaultLength);
+  const colours = colourChoices(product);
+  const densities = densityChoices(product);
+  const [colour, setColour] = useState(colours[0].name);
+  const [density, setDensity] = useState(densities[0].name);
   const [qty, setQty] = useState(1);
 
   const lengths = lengthsOf(product);
-  const price = product.prices[length] ?? product.prices[product.defaultLength];
+  const price = priceFor(product, length, colour, density) ?? priceFor(product, product.defaultLength)!;
   const texture = TEXTURES.find((t) => t.id === product.texture)!;
+  // "+₦20,000" next to a choice that costs more than the cheapest one
+  const base = (cs: Choice[]) => Math.min(...cs.map((c) => c.extra));
+  const note = (c: Choice, cs: Choice[]) => (c.extra > base(cs) ? `+${money(c.extra - base(cs))}` : undefined);
 
   const addToBag = () => {
-    add(product.slug, length, qty);
+    add({ slug: product.slug, length, colour, density }, qty);
     setOpen(true);
   };
 
@@ -73,7 +81,7 @@ function ProductInfo({ product }: { product: Product }) {
       {product.badge && <span className={`badge badge-inline ${product.badge === 'New in' ? 'badge-dark' : 'badge-light'}`}>{product.badge}</span>}
       <h1 className="pdp-name">{product.name}</h1>
       <p className="pdp-sub">
-        {texture.label} · {product.lace} · {product.density} · {product.colour}
+        {texture.label} · {product.lace} · {density} · {colour}
       </p>
       <p className="pdp-price" aria-live="polite">
         {money(price)}
@@ -86,6 +94,34 @@ function ProductInfo({ product }: { product: Product }) {
         </p>
         <LengthPicker lengths={lengths} value={length} onChange={setLength} label={`${product.name} length`} className="pdp-lengths" />
       </div>
+
+      {colours.length > 1 && (
+        <div className="pdp-field">
+          <p className="pdp-label">
+            Colour <span>{colour}</span>
+          </p>
+          <ChoicePicker
+            options={colours.map((c) => ({ value: c.name, label: c.name, swatch: swatchFor(c.name), note: note(c, colours) }))}
+            value={colour}
+            onChange={setColour}
+            label={`${product.name} colour`}
+          />
+        </div>
+      )}
+
+      {densities.length > 1 && (
+        <div className="pdp-field">
+          <p className="pdp-label">
+            Density <span>{density}</span>
+          </p>
+          <ChoicePicker
+            options={densities.map((d) => ({ value: d.name, label: d.name, note: note(d, densities) }))}
+            value={density}
+            onChange={setDensity}
+            label={`${product.name} density`}
+          />
+        </div>
+      )}
 
       <div className="pdp-buy">
         <div className="qty-sq" role="group" aria-label="Quantity">
@@ -116,11 +152,11 @@ function ProductInfo({ product }: { product: Product }) {
             </div>
             <div>
               <dt>Density</dt>
-              <dd>{product.density}</dd>
+              <dd>{densities.map((d) => d.name).join(', ')}</dd>
             </div>
             <div>
-              <dt>Colour</dt>
-              <dd>{product.colour}</dd>
+              <dt>{colours.length > 1 ? 'Colours' : 'Colour'}</dt>
+              <dd>{colours.map((c) => c.name).join(', ')}</dd>
             </div>
             <div>
               <dt>Lengths</dt>

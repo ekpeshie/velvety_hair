@@ -25,6 +25,8 @@ React 18 + TypeScript + Vite. No UI library, no router library, no CSS framework
 - The catalogue is plain JSON between `// catalogue:start` and `// catalogue:end` in `src/data/products.ts`. The shop admin (`/admin`, `src/pages/Admin.tsx` + `api/admin.ts`) rewrites that block and commits it, with any new photos, straight to `main` on GitHub. Keep it valid JSON and keep the markers.
 - Because the admin commits to `main`, `main` can move on without you: fetch and merge `origin/main` into your branch before pushing, never force-push over it.
 
+- Colours and densities: a product has a standard `colour` and `density`, plus optional `colours` / `densities` lists of `{ name, extra }` (standard first, `extra` in naira). Always price with `priceFor()` and read choices with `colourChoices()` / `densityChoices()` from `src/data/products.ts`; bag lines carry `colour` and `density`, and `api/_lib/pricing.ts` refuses a choice that is not on offer. Choice buttons come from `ChoicePicker` in `src/components/LengthPicker.tsx`; swatches from `swatchFor()` (matched by keyword).
+
 ## Orders
 - Paid orders are saved to Upstash Redis (`api/_lib/orders.ts`; env `KV_REST_API_URL` / `KV_REST_API_TOKEN` from Vercel Storage) by both `api/verify.ts` and `api/paystack-webhook.ts`, idempotently (`SET NX`). The admin's Orders tab (`src/pages/AdminOrders.tsx`, `api/orders.ts`) lists them and sets their status. Customer details never go to GitHub.
 

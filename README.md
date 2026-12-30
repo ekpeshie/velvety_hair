@@ -36,7 +36,7 @@ npm run build      # production build in dist/
 
 ## Adding or changing a product
 
-**The easy way: the shop admin.** Go to `https://www.velvetyhairs.store/admin`, sign in with your admin password, and use **Add a wig**, **Edit** or **Remove**. You can upload photos from your phone or computer; they are resized automatically. Saving updates the live site in about a minute.
+**The easy way: the shop admin.** Each wig can come in several colours and densities, each with an extra price (or ₦0); shoppers pick them on the product page next to the length. Go to `https://www.velvetyhairs.store/admin`, sign in with your admin password, and use **Add a wig**, **Edit** or **Remove**. You can upload photos from your phone or computer; they are resized automatically. Saving updates the live site in about a minute.
 
 Set it up once:
 
@@ -66,7 +66,10 @@ Every wig lives in one file, `src/data/products.ts` (as plain JSON between the `
     texture: 'straight',               // one of: straight, body-wave, deep-wave, water-wave, curly, bob
     lace: '13×4 HD frontal',
     density: '200%',
-    colour: 'Natural black',           // a new colour also needs a swatch in src/lib/filters.ts (swatchFor)
+    colour: 'Natural black',           // the standard colour
+    // optional: let shoppers choose. Standard first; extra is what it adds in naira (0 = same price)
+    colours: [{ name: 'Natural black', extra: 0 }, { name: 'Honey blonde 613', extra: 15000 }],
+    densities: [{ name: '200%', extra: 0 }, { name: '250%', extra: 20000 }],
     prices: { 16: 150000, 20: 172000, 24: 198000 }, // length in inches: price in naira, no commas
     defaultLength: 20,                 // must be one of the lengths above
     image: 'images/silky-straight-front.jpg',

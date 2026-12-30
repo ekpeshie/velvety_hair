@@ -10,14 +10,23 @@
 
 export type Texture = 'straight' | 'body-wave' | 'deep-wave' | 'water-wave' | 'curly' | 'bob';
 
+/** A colour or density the shopper can pick, and what it adds to the price (naira, often 0). */
+export type Choice = { name: string; extra: number };
+
 export type Product = {
   slug: string;
   name: string;
   collection: string;
   texture: Texture;
   lace: string;
+  /** the standard density (the first choice when there are several) */
   density: string;
+  /** the standard colour (the first choice when there are several) */
   colour: string;
+  /** colours on offer, standard first; leave out when there is only `colour` */
+  colours?: Choice[];
+  /** densities on offer, standard first; leave out when there is only `density` */
+  densities?: Choice[];
   /** length in inches -> price in naira */
   prices: Record<number, number>;
   defaultLength: number;
@@ -218,7 +227,22 @@ export const galleryOf = (p: Product) => [...(p.image ? [p.image] : []), ...(p.i
 
 export const lengthsOf = (p: Product) => Object.keys(p.prices).map(Number).sort((a, b) => a - b);
 
-export const fromPrice = (p: Product) => Math.min(...Object.values(p.prices));
+/** How a chosen unit reads in the bag, checkout and order alerts, e.g. "22 inch, Natural black, 200%". */
+export const describeChoice = (l: { length: number; colour: string; density: string }) => `${l.length} inch, ${l.colour}, ${l.density}`;
+
+export const colourChoices = (p: Product): Choice[] => (p.colours?.length ? p.colours : [{ name: p.colour, extra: 0 }]);
+export const densityChoices = (p: Product): Choice[] => (p.densities?.length ? p.densities : [{ name: p.density, extra: 0 }]);
+
+/** The price of one unit with these choices (standard colour and density when left out), or undefined if a choice is not on offer. */
+export function priceFor(p: Product, length: number, colour?: string, density?: string): number | undefined {
+  const base = p.prices[length];
+  const c = colour === undefined ? colourChoices(p)[0] : colourChoices(p).find((x) => x.name === colour);
+  const d = density === undefined ? densityChoices(p)[0] : densityChoices(p).find((x) => x.name === density);
+  return base && c && d ? base + c.extra + d.extra : undefined;
+}
+
+const cheapest = (cs: Choice[]) => Math.min(...cs.map((c) => c.extra));
+export const fromPrice = (p: Product) => Math.min(...Object.values(p.prices)) + cheapest(colourChoices(p)) + cheapest(densityChoices(p));
 
 /*
  * Delivery. All fees are in naira, because every payment is taken in naira.

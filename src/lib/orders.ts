@@ -10,7 +10,7 @@ export type Order = {
   delivery: string;
   deliveryDetail: string;
   address: string;
-  lines: { slug: string; name: string; length: number; qty: number; total: number }[];
+  lines: { slug: string; name: string; length: number; colour?: string; density?: string; qty: number; total: number }[];
   subtotal: number;
   fee: number;
   total: number;

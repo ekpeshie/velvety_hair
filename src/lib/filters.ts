@@ -1,4 +1,4 @@
-import { PRODUCTS, TEXTURES, lengthsOf, type Product, type Texture } from '../data/products';
+import { PRODUCTS, TEXTURES, lengthsOf, type Product, type Texture, colourChoices } from '../data/products';
 
 /*
  * Shop filters: what a shopper has picked, and which units match.
@@ -54,11 +54,20 @@ export const lengthsIn = (band: BandId) => {
 };
 
 export const LACES = [...new Set(PRODUCTS.map((p) => p.lace))];
-export const COLOURS = [...new Set(PRODUCTS.map((p) => p.colour))];
+export const COLOURS = [...new Set(PRODUCTS.flatMap((p) => colourChoices(p).map((c) => c.name)))];
 
 /** Swatch colour for each hair colour (CSS tokens in styles.css). */
-export const swatchFor = (colour: string) =>
-  ({ 'Natural black': 'var(--swatch-natural-black)', 'Chestnut brown': 'var(--swatch-chestnut)' })[colour] ?? 'var(--caramel)';
+export function swatchFor(colour: string) {
+  const c = colour.toLowerCase();
+  if (/ombr|highlight|balayage|piano|two.?tone/.test(c)) return 'linear-gradient(135deg, var(--swatch-natural-black) 45%, var(--swatch-honey) 55%)';
+  if (/613|blond|honey|platinum/.test(c)) return 'var(--swatch-honey)';
+  if (/burgundy|99j|wine|red|plum/.test(c)) return 'var(--swatch-burgundy)';
+  if (/ginger|copper|orange|auburn/.test(c)) return 'var(--swatch-copper)';
+  if (/grey|gray|silver/.test(c)) return 'var(--swatch-grey)';
+  if (/brown|chestnut|chocolate|mocha/.test(c)) return 'var(--swatch-chestnut)';
+  if (/black|jet|1b|natural/.test(c)) return 'var(--swatch-natural-black)';
+  return 'var(--caramel)';
+}
 
 /** Price bands in naira. A unit matches if any of its lengths is priced inside the band. */
 export const PRICE_BANDS = [
@@ -72,7 +81,7 @@ export function matches(p: Product, f: Filters) {
   if (!viewOf(f.view).pick(p)) return false;
   if (f.texture.length && !f.texture.includes(p.texture)) return false;
   if (f.lace.length && !f.lace.includes(p.lace)) return false;
-  if (f.colour.length && !f.colour.includes(p.colour)) return false;
+  if (f.colour.length && !colourChoices(p).some((c) => f.colour.includes(c.name))) return false;
   // Lengths and prices work together: "24 inch under ₦200k" looks at the 24 inch price.
   const lengths = lengthsOf(p).filter((l) => !f.length.length || f.length.includes(l));
   if (!lengths.length) return false;

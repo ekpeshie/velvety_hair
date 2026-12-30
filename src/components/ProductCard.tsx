@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { TEXTURES, lengthsOf, type Product } from '../data/products';
+import { TEXTURES, colourChoices, densityChoices, lengthsOf, priceFor, type Product } from '../data/products';
 import { useCart } from '../store/cart';
 import { Link } from '../lib/router';
 import { asset } from '../lib/format';
@@ -21,7 +21,10 @@ export function ProductImage({ product, eager }: { product: Product; eager?: boo
 }
 
 /** Short line under the name, e.g. "Body wave · 13×4 frontal". */
-const subtitle = (p: Product) => `${TEXTURES.find((t) => t.id === p.texture)?.label ?? ''} · ${p.lace.replace(' HD ', ' ')}`;
+const subtitle = (p: Product) => {
+  const n = colourChoices(p).length;
+  return `${TEXTURES.find((t) => t.id === p.texture)?.label ?? ''} · ${n > 1 ? `${n} colours` : p.lace.replace(' HD ', ' ')}`;
+};
 
 /*
  * A unit in a grid: photo (with its badge), name, a short line, the price of the
@@ -36,7 +39,7 @@ export function ProductCard({ product }: { product: Product }) {
   const href = `/product/${product.slug}`;
 
   const addToBag = () => {
-    add(product.slug, length, 1);
+    add({ slug: product.slug, length, colour: colourChoices(product)[0].name, density: densityChoices(product)[0].name }, 1);
     setAdded(true);
     window.setTimeout(() => setAdded(false), 1800);
   };
@@ -56,7 +59,7 @@ export function ProductCard({ product }: { product: Product }) {
         </h3>
         <p className="card-sub">{subtitle(product)}</p>
         <p className="price" aria-live="polite">
-          {money(product.prices[length])}
+          {money(priceFor(product, length)!)}
         </p>
         <LengthPicker lengths={lengths} value={length} onChange={setLength} label={`${product.name} length`} />
         <button type="button" className={`card-add ${added ? 'is-added' : ''}`} onClick={addToBag} aria-label={`Add ${product.name}, ${length} inch, to bag`}>

@@ -27,7 +27,7 @@ export function OrderConfirmed({ id }: { id: string }) {
                 {order.lines.map((l) => (
                   <li key={l.slug + l.length}>
                     <div className="grow">
-                      {l.name}, {l.length} inch <span className="muted">× {l.qty}</span>
+                      {l.name}, {l.length} inch{l.colour ? `, ${l.colour}` : ''}{l.density ? `, ${l.density}` : ''} <span className="muted">× {l.qty}</span>
                     </div>
                     <div>{money(l.total)}</div>
                   </li>
