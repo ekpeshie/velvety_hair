@@ -15,6 +15,7 @@
  * (sk_test_... for test payments, sk_live_... when live). Never put it in the app.
  */
 import { priceOrder } from './_lib/pricing.js';
+import { recordFrom, saveOrder, storageReady } from './_lib/orders.js';
 
 const json = (status: number, data: Record<string, unknown>) =>
   new Response(JSON.stringify(data), {
@@ -34,6 +35,8 @@ type PaystackVerify = {
     paid_at: string | null;
     channel: string;
     domain: 'test' | 'live';
+    customer?: { email?: string };
+    metadata?: unknown;
   };
 };
 
@@ -71,6 +74,17 @@ export async function POST(request: Request): Promise<Response> {
   const paidKobo = tx.requested_amount ?? tx.amount;
   if (tx.currency !== 'NGN' || paidKobo !== expectedKobo) {
     return json(409, { status: 'mismatch', message: 'The payment amount does not match this order.' });
+  }
+
+  // Save the order now too, in case the webhook is not set up or arrives late.
+  // Saving twice is harmless; a storage problem must not stop the customer's confirmation.
+  const record = recordFrom(tx);
+  if (record && storageReady()) {
+    try {
+      await saveOrder(record);
+    } catch (err) {
+      console.error('Saving the order failed', err);
+    }
   }
 
   return json(200, {

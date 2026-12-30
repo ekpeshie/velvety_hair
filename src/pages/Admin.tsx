@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
 import { TEXTURES, type Product, type Texture } from '../data/products';
 import { asset, money } from '../lib/format';
+import { AdminOrders } from './AdminOrders';
 
 /*
  * The shop admin (/admin): add, edit and remove wigs with a form instead of editing
@@ -123,6 +124,7 @@ export function Admin() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [view, setView] = useState<'wigs' | 'orders'>('wigs');
 
   const call = async (init?: RequestInit, pw = password) => {
     const res = await fetch('/api/admin', { ...init, headers: { 'content-type': 'application/json', 'x-admin-password': pw } });
@@ -215,15 +217,37 @@ export function Admin() {
     }
   };
 
+  const tabs = (
+    <div className="home-tabs admin-tabs" role="group" aria-label="Shop admin">
+      {(['wigs', 'orders'] as const).map((v) => (
+        <button key={v} type="button" className="home-tab" aria-pressed={view === v} onClick={() => setView(v)}>
+          {v === 'wigs' ? 'Wigs' : 'Orders'}
+        </button>
+      ))}
+    </div>
+  );
+
+  if (view === 'orders') {
+    return (
+      <section className="admin">
+        <div className="wrap-wide">
+          {tabs}
+          <div className="section-row">
+            <h1 className="h1">Orders</h1>
+          </div>
+          <AdminOrders password={password} />
+        </div>
+      </section>
+    );
+  }
+
   if (!draft) {
     return (
       <section className="admin">
         <div className="wrap-wide">
+          {tabs}
           <div className="section-row">
-            <div>
-              <p className="section-label">Shop admin</p>
-              <h1 className="h1">Your wigs</h1>
-            </div>
+            <h1 className="h1">Your wigs</h1>
             <button className="btn-buy" type="button" onClick={() => setDraft(blank(collections[0] ?? 'The Signature Collection'))}>
               Add a wig
             </button>

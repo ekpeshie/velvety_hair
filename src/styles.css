@@ -761,7 +761,8 @@ main:focus {
 .home-tab:hover {
   color: var(--espresso);
 }
-.home-tab[aria-selected='true'] {
+.home-tab[aria-selected='true'],
+.home-tab[aria-pressed='true'] {
   color: var(--espresso);
   border-bottom-color: var(--espresso);
 }
@@ -2530,6 +2531,98 @@ legend.co-h {
   .admin-actions {
     width: 100%;
     justify-content: flex-end;
+  }
+}
+
+.admin-tabs {
+  margin-bottom: var(--space-6);
+}
+.orders-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+.orders-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.orders-tools .btn-square {
+  min-height: 44px;
+}
+.orders-empty {
+  padding: var(--space-8) 0;
+}
+.orders-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--espresso);
+}
+.order-card {
+  padding: var(--space-6) 0;
+  border-bottom: 1px solid var(--line);
+}
+.order-card.is-cancelled,
+.order-card.is-delivered {
+  opacity: 0.7;
+}
+.order-card p {
+  margin: 0;
+}
+.order-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+.order-ref {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 500;
+  color: var(--cocoa);
+  font-variant-numeric: tabular-nums;
+}
+.badge-inline-sm {
+  position: static;
+  padding: 4px 8px;
+  font-size: 11px;
+}
+.order-amount {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.order-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(180px, 220px);
+  gap: var(--space-6);
+}
+.order-body > div {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+}
+.order-h {
+  font: 500 12px/1.2 var(--sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: 4px !important;
+}
+.order-body a {
+  color: var(--espresso);
+  text-underline-offset: 3px;
+}
+@media (max-width: 860px) {
+  .order-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
   }
 }
 

@@ -3,7 +3,8 @@
  *
  * Paystack calls this the moment a payment succeeds, even if the customer has already
  * closed the page. We check the call really comes from Paystack (its signature, made
- * with our secret key), then send the order to the shop's WhatsApp.
+ * with our secret key), save the order to order storage (api/_lib/orders.ts), then
+ * send it to the shop's WhatsApp. Either part is skipped until it is set up.
  *
  * Set up once:
  *   Paystack dashboard > Settings > API Keys & Webhooks > Webhook URL:
@@ -16,20 +17,9 @@
  * If the WhatsApp message cannot be sent we answer 500, so Paystack tries again later.
  */
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import { fields, recordFrom, saveOrder, storageReady, type PaystackTransaction } from './_lib/orders.js';
 
-type Field = { display_name?: string; variable_name?: string; value?: unknown };
-type ChargeSuccess = {
-  event: string;
-  data?: {
-    reference?: string;
-    amount?: number;
-    currency?: string;
-    channel?: string;
-    domain?: 'test' | 'live';
-    customer?: { email?: string };
-    metadata?: { custom_fields?: Field[] } | string | null;
-  };
-};
+type ChargeSuccess = { event: string; data?: PaystackTransaction };
 
 const reply = (status: number) => new Response(status === 200 ? 'ok' : 'error', { status });
 
@@ -39,23 +29,6 @@ function signedByPaystack(raw: string, signature: string | null, secret: string)
   const expected = Buffer.from(createHmac('sha512', secret).update(raw).digest('hex'));
   const given = Buffer.from(signature);
   return expected.length === given.length && timingSafeEqual(expected, given);
-}
-
-/** Our checkout's custom fields (name, phone, items, delivery, address, notes) as a map. */
-function fields(metadata: unknown): Record<string, string> {
-  let m = metadata as { custom_fields?: unknown } | string | null | undefined;
-  if (typeof m === 'string') {
-    try {
-      m = JSON.parse(m);
-    } catch {
-      m = null;
-    }
-  }
-  const out: Record<string, string> = {};
-  for (const f of (m && typeof m === 'object' && Array.isArray(m.custom_fields) ? m.custom_fields : []) as Field[]) {
-    if (f.variable_name && f.value != null && String(f.value).trim()) out[f.variable_name] = String(f.value).trim();
-  }
-  return out;
 }
 
 /** A wa.me link to the customer: Nigerian numbers written 080... become 23480... */
@@ -99,8 +72,19 @@ export async function POST(request: Request): Promise<Response> {
   } catch {
     return reply(400);
   }
-  // Only successful payments get an alert; Paystack sends other events too.
+  // Only successful payments matter here; Paystack sends other events too.
   if (event.event !== 'charge.success' || !event.data) return reply(200);
+
+  // Save the order first (if storage is set up). If that fails, Paystack retries later.
+  const order = recordFrom(event.data);
+  if (order && storageReady()) {
+    try {
+      await saveOrder(order);
+    } catch (err) {
+      console.error('Saving the order failed', err);
+      return reply(500);
+    }
+  }
 
   const phone = process.env.WHATSAPP_ALERT_PHONE;
   const apikey = process.env.CALLMEBOT_API_KEY;

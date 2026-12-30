@@ -10,7 +10,8 @@
  * rebuilds the live site, which takes about a minute. If the catalogue changed since
  * the page loaded it (baseSha), the save is refused so nothing is overwritten.
  */
-import { createHash, timingSafeEqual } from 'node:crypto';
+import { createHash } from 'node:crypto';
+import { authorised } from './_lib/auth.js';
 import { CATALOGUE_PATH, IMAGE_PATH, checkProduct, readCatalogue, writeCatalogue } from './_lib/catalogue.js';
 import { commitFiles, listFolder, readFile, repo } from './_lib/github.js';
 
@@ -20,14 +21,6 @@ const json = (status: number, data: Record<string, unknown>) =>
 const MAX_UPLOADS = 6;
 const MAX_UPLOAD_BYTES = 900_000;
 
-function authorised(request: Request) {
-  const expected = process.env.ADMIN_PASSWORD ?? '';
-  if (expected.length < 10) return false; // refuse to run with no password, or a weak one
-  const given = request.headers.get('x-admin-password') ?? '';
-  const a = createHash('sha256').update(given).digest();
-  const b = createHash('sha256').update(expected).digest();
-  return timingSafeEqual(a, b);
-}
 
 /** The git blob sha GitHub will give a file with this content. */
 const blobSha = (text: string) => {

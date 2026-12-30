@@ -84,6 +84,14 @@ Then **Commit changes**. The wig appears in the shop, its texture and collection
 
 If the site does not update, open the project in Vercel, go to Deployments, and look at the newest one: a red Error usually means a missing comma or quote in `products.ts`. Fix it the same way and commit again.
 
+## Orders
+
+Every paid order is saved to a private database and listed in the shop admin under **Orders** (`/admin`, then the Orders tab): customer, phone with a WhatsApp link, items, delivery, address and notes, with a status you move along (New, Packed, Sent, Delivered, Cancelled). Test payments are marked Test. Customer details are never stored on GitHub.
+
+Set it up once: in Vercel, open the project > **Storage** > **Create Database** > **Upstash for Redis** (the free plan is plenty), connect it to this project for Production, then redeploy. That adds `KV_REST_API_URL` and `KV_REST_API_TOKEN` for you. Orders paid before this is set up are not saved (they are still in your Paystack dashboard).
+
+Orders are saved twice over: by Paystack's webhook (even if the customer closes the page) and when the customer's browser confirms the payment. The same order is never stored twice.
+
 ## Structure
 
 ```
@@ -105,6 +113,7 @@ api/
   rates.ts              daily exchange rates for showing prices abroad
   paystack-webhook.ts   sends each paid order to the shop's WhatsApp
   admin.ts              the shop admin: reads and saves the catalogue on GitHub
+  orders.ts             the shop admin's Orders tab: lists orders, changes their status
   _lib/pricing.ts       prices a bag from the catalogue
 ```
 
